@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kyoei Research Funding Navigator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday-practical guide for graduate students, warm but exact
+   IDEA the handbook's blue/orange, rebuilt as three nested tiers: university > graduate school > program
+   PICTURE a live deadline rail (days left, computed from today) above three tier columns you can open
+   COLOUR white paper, ink, handbook blue #1663c7, handbook orange #e8590c, quiet grey for closed
+   TYPE Figtree 800 + Zen Kaku Gothic New for Japanese
+   LAYOUT title + rail across top; filters; tier columns -> stacked cards; what changed; flow; resources */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1220);--ink:light-dark(#14171f,#eef1f8);--mut:light-dark(#5a6172,#a2a9bc);--line:light-dark(#e2e5ec,#262c42);--card:light-dark(#f5f7fb,#151a2c);--blue:light-dark(#1663c7,#7eaaff);--org:light-dark(#d9530b,#ff9a5c);--grey:light-dark(#9aa1b0,#5e6680);--tint-b:light-dark(#e8f0fc,#17233f);--tint-o:light-dark(#fdeee5,#2e1e16)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;font-weight:800;text-wrap:balance}
+h2{font-size:clamp(22px,2.6vw,28px);line-height:1.15;margin:0 0 8px;letter-spacing:-.01em}
+h3{font-size:18px;margin:0 0 6px;line-height:1.25}
+p{margin:0 0 10px}
+.sub{color:var(--mut);max-width:72ch}
+.ja{font-family:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif}
+body.l-en .ja,body.l-ja .en{display:none}
+body.l-both .ja.tr{display:block;font-size:.88em;color:var(--mut);font-weight:400}
+body.l-both span.ja.tr{display:inline;margin-left:.4em}
+body.l-both li .ja.tr{display:block;margin-left:0}
+.topbar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;margin-bottom:18px}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:none;color:var(--ink);font:600 14px Figtree,"Zen Kaku Gothic New",sans-serif;padding:0 14px;min-height:40px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.stamp{font-size:13px;color:var(--mut)}
+button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.rail{margin-top:22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.dl{border-radius:14px;padding:14px 16px;background:var(--tint-o);border:1.5px solid color-mix(in srgb,var(--org) 40%,transparent);display:flex;flex-direction:column;gap:4px;text-decoration:none;color:inherit}
+.dl.soon{background:var(--tint-b);border-color:color-mix(in srgb,var(--blue) 40%,transparent)}
+.dl .d{font-size:clamp(36px,4vw,50px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;color:var(--org)}
+.dl.soon .d{color:var(--blue)}
+.dl .d small{font-size:15px;font-weight:600;margin-left:4px}
+.dl b{font-size:16px;line-height:1.25}
+.dl .w{font-size:13px;color:var(--mut)}
+.railh{font-size:15px;font-weight:600;margin:0}
+.ctl{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 93%,transparent);backdrop-filter:blur(6px);border-block:1px solid var(--line);padding-block:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:0 14px;min-height:40px;font:600 14px Figtree,"Zen Kaku Gothic New",sans-serif;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.sep{width:1px;height:26px;background:var(--line);margin:0 4px}
+.count{font-size:14px;color:var(--mut);margin-top:6px}
+.tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start}
+.tier>header{border-top:5px solid var(--blue);padding-top:10px;margin-bottom:12px}
+.tier.t2>header{border-color:var(--org)}
+.tier.t3>header{border-color:var(--ink)}
+.tier>header p{font-size:14px;color:var(--mut);margin:0}
+.tier .n{font-size:13px;font-weight:600;color:var(--mut)}
+details.c{background:var(--card);border-radius:12px;margin-bottom:10px;border:1px solid var(--line)}
+details.c>summary{list-style:none;cursor:pointer;padding:14px 14px 12px;display:grid;gap:6px}
+details.c>summary::-webkit-details-marker{display:none}
+details.c[open]>summary{border-bottom:1px solid var(--line)}
+.ct{display:grid;gap:2px}
+.ct h3{margin:0}
+.amt{font-weight:800;font-size:17px;color:var(--blue)}
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.tag{font-size:12px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+.st{font-weight:700;border-color:currentColor}
+.st.open{color:var(--org)}.st.up{color:var(--blue)}.st.closed{color:var(--grey)}.st.roll{color:var(--ink)}
+.flag{background:var(--org);color:#fff;border-color:var(--org)}
+.flag.end{background:var(--grey);border-color:var(--grey)}
+.cb{padding:12px 14px 16px;font-size:15px}
+.cb h4{font-size:14px;margin:12px 0 4px;color:var(--mut);font-weight:600}
+.cb ul{margin:0;padding-left:1.1em}
+.cb li{margin-bottom:4px}
+.dls{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.dls li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;padding:8px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line)}
+.dls .when{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.links{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px}
+a{color:var(--blue);overflow-wrap:anywhere}
+.chg{font-size:14px;background:var(--tint-o);border-radius:8px;padding:8px 10px;margin-top:10px}
+.empty{color:var(--mut);font-size:14px;padding:8px 0}
+.news{background:var(--card)}
+.newsg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:14px}
+.ni{background:var(--bg);border-radius:12px;padding:14px;border:1px solid var(--line)}
+.ni b{display:block;margin-bottom:4px}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:14px;counter-reset:s}
+.fs{border-top:4px solid var(--blue);padding-top:8px;font-size:15px}
+.fs:nth-child(n+3){border-color:var(--org)}
+.fs:last-child{border-color:var(--ink)}
+.fs b{display:block;font-size:13px;color:var(--mut)}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px 24px;margin-top:10px}
+.res a{display:block;padding:6px 0;border-bottom:1px solid var(--line);text-decoration:none}
+.res a span{display:block;font-size:13px;color:var(--mut)}
+.faq details{border-bottom:1px solid var(--line);padding:10px 0}
+.faq summary{cursor:pointer;font-weight:600;min-height:32px}
+.foot{font-size:13px;color:var(--mut)}
+.apcg{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;margin-top:16px;align-items:start}
+.wiz{border:2px solid var(--blue);border-radius:16px;padding:clamp(16px,2.5vw,28px);min-height:340px;display:flex;flex-direction:column;gap:14px}
+.crumbs{display:flex;flex-wrap:wrap;gap:6px;font-size:13px}
+.crumbs span{background:var(--tint-b);border-radius:999px;padding:2px 10px}
+.qn{font-size:13px;font-weight:700;color:var(--blue)}
+.q{font-size:clamp(20px,2.2vw,26px);font-weight:800;line-height:1.2;margin:0}
+.hint{font-size:14px;color:var(--mut);margin:0}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:12px 14px;min-height:48px;font:600 16px Figtree,"Zen Kaku Gothic New",sans-serif;cursor:pointer}
+.opt:hover{border-color:var(--blue)}
+.res{}
+.big{font-size:clamp(44px,6vw,72px);font-weight:800;line-height:1;color:var(--org)}
+.big.none{color:var(--grey)}
+.wizbar{display:flex;gap:14px;margin-top:auto}
+.wizbar button{border:0;background:none;color:var(--blue);font:600 15px Figtree,sans-serif;cursor:pointer;min-height:40px;padding:0}
+.map h3{margin-bottom:10px}
+.lane{border-left:4px solid var(--blue);padding:4px 0 4px 14px;margin-bottom:16px}
+.lane.b{border-color:var(--org)}
+.lane ol{margin:6px 0 0;padding-left:1.2em;font-size:15px}
+.lane li{margin-bottom:4px}
+
+.jsum{display:grid;gap:6px;margin:18px 0}
+.jbar{display:flex;height:34px;border-radius:8px;overflow:hidden}
+.jbar i{display:block;height:100%}
+.jkey{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}
+.jkey span{white-space:nowrap}.jkey i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.jctl{margin:14px 0 10px}
+.jctl input[type=search]{font:16px Figtree,"Zen Kaku Gothic New",sans-serif;padding:0 14px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);flex:1 1 220px}
+.chk{display:inline-flex;align-items:center;gap:6px;font-size:15px;min-height:44px}
+.chk input{width:18px;height:18px;accent-color:var(--blue)}
+.jt{width:100%;border-collapse:collapse;font-size:15px}
+.jt th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;border-bottom:2px solid var(--ink);padding:8px 8px}
+.jt td{border-bottom:1px solid var(--line);padding:9px 8px;vertical-align:top}
+.jt td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.jt .jn{font-weight:600}
+.bd{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap;color:#fff}
+.bd.cov{background:var(--blue)}.bd.chk2{background:var(--org)}.bd.no{background:var(--grey)}.bd.free{background:light-dark(#2f7d4f,#4fb67a)}.bd.dom{background:var(--ink);color:var(--bg)}
+.sm{display:block;font-size:13px;color:var(--mut)}
+
+.tabs{padding-block:0;border-bottom:2px solid var(--ink)}
+.tabs .wrap{display:flex;gap:4px;flex-wrap:wrap}
+.tabs button{border:0;background:none;color:var(--mut);font:700 16px Figtree,"Zen Kaku Gothic New",sans-serif;padding:12px 16px;min-height:48px;cursor:pointer;border-bottom:4px solid transparent;margin-bottom:-2px}
+.tabs button[aria-pressed=true]{color:var(--ink);border-color:var(--org)}
+.pnav{margin-top:14px}.pnav .chip{text-decoration:none;display:inline-flex;align-items:center}
+.ladder{list-style:none;margin:18px 0 0;padding:0;border-left:4px solid var(--blue);display:grid;gap:14px}
+.ladder li{padding-left:18px;position:relative;max-width:78ch}
+.ladder li::before{content:"";position:absolute;left:-11px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:4px solid var(--blue)}
+.ladder b{display:block;font-size:16px}
+.recg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:14px}
+.recg .ni b{display:block;margin-bottom:4px}
+.soc-n{font-weight:600}
+.mut{color:var(--mut)}
+.soc-d{white-space:nowrap;font-variant-numeric:tabular-nums}
+.legend2{margin-top:14px;font-size:14px}
+.qb{display:inline-block;font-weight:800;font-size:13px;padding:1px 8px;border-radius:6px;border:2px solid currentColor}
+.qb.q1{color:var(--blue)}.qb.q2{color:var(--org)}.qb.q0{color:var(--grey)}
+.out{display:block;font-size:13px;font-weight:600;margin-top:3px}
+.legend2 p{margin:0 0 6px}
+.scroll{overflow-x:auto}
+@media(max-width:600px){.jt td.n{text-align:start}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0;display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px}.stack td::before{content:attr(data-l);font-size:13px;color:var(--mut)}}
+@media(max-width:860px){.apcg{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:980px){.tiers{grid-template-columns:minmax(0,1fr)}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.flow{grid-template-columns:minmax(0,1fr)}.sep{display:none}.chip{font-size:13px;padding:0 11px}}
+</style>
+</head>
+<body class="l-both">
+<header class="band" style="padding-bottom:20px"><div class="wrap">
+  <div class="topbar">
+    <div class="seg" role="group" aria-label="Language"><button data-l="both" aria-pressed="true">EN + 日本語</button><button data-l="en" aria-pressed="false">English</button><button data-l="ja" aria-pressed="false">日本語</button></div>
+    <span class="stamp"><span class="en">Checked against official pages on 2 Dec 2026 · replaces Handbook v3.0 (Apr 2026)</span><span class="ja tr">2026年12月2日に公式ページで確認・ハンドブックv3.0（2026年4月）の更新版</span></span>
+  </div>
+  <h1><span class="en">Research funding for Kyoei graduate students</span><span class="ja tr">教師教育デザイン学プログラム 大学院生のための研究支援ナビ</span></h1>
+  <p class="sub"><span class="en">Every source of support for presenting, publishing and researching abroad, sorted into three tiers: Hiroshima University, the Graduate School / Faculty of Education, and our own program. Open dates and days left update automatically.</span><span class="ja tr">学会発表・論文投稿・海外での研究活動の支援を、大学全体・研究科／教育学部・プログラム独自の3階層に整理しました。募集状況と残り日数は自動で更新されます。</span></p>
+  <p class="railh"><span class="en">Deadlines coming up</span><span class="ja tr">締切が近い募集</span></p>
+  <div class="rail" id="rail"></div>
+</div></header>
+<nav class="tabs band" aria-label="Sections"><div class="wrap"><button id="tb-fund" data-t="fund" aria-pressed="true">Funding / 研究支援</button><button id="tb-plan" data-t="plan" aria-pressed="false">Planning ahead / 先を見据えた計画</button></div></nav>
+<div id="tab-fund">
+
+<div class="ctl band" style="padding-block:10px"><div class="wrap">
+  <div class="row" id="fl">
+    <button class="chip" data-k="cat" data-v="all" aria-pressed="true">All / すべて</button>
+    <button class="chip" data-k="cat" data-v="conf" aria-pressed="false">Presenting / 学会発表</button>
+    <button class="chip" data-k="cat" data-v="pub" aria-pressed="false">Publishing / 論文投稿</button>
+    <button class="chip" data-k="cat" data-v="abroad" aria-pressed="false">Abroad / 海外活動</button>
+    <button class="chip" data-k="cat" data-v="fellow" aria-pressed="false">Fellowships / フェローシップ</button>
+    <span class="sep"></span>
+    <button class="chip" data-k="who" data-v="ms" aria-pressed="false">Master's / 前期</button>
+    <button class="chip" data-k="who" data-v="phd" aria-pressed="false">Doctoral / 後期</button>
+    <span class="sep"></span>
+    <button class="chip" data-k="open" data-v="1" aria-pressed="false">Open now / 募集中</button>
+  </div>
+  <div class="count" id="count"></div>
+</div></div>
+
+<main class="band"><div class="wrap">
+  <div class="tiers" id="tiers"></div>
+</div></main>
+
+<section class="band apc" id="apc"><div class="wrap">
+  <h2><span class="en">APC finder: will the Library pay your open-access fee?</span><span class="ja tr">APC支援ナビ：図書館のAPC支援を受けられる？</span></h2>
+  <p class="sub"><span class="en">The Library's 2026 flowchart, one question at a time. Start once your paper is accepted (Wiley fully-OA journals: at submission).</span><span class="ja tr">図書館の「APC支援の概要（2026）」を一問ずつ。論文の採択後に始めてください（WileyのフルOA誌は投稿時）。</span></p>
+  <div class="apcg">
+    <div class="wiz" id="wiz" aria-live="polite"></div>
+    <aside class="map">
+      <h3><span class="en">The two routes</span><span class="ja tr">2つのルート</span></h3>
+      <div class="lane a"><b><span class="en">A · Transformative agreement</span><span class="ja tr">A・転換契約</span></b>
+        <ol><li><span class="en">Journal on the ACS, Elsevier, Springer Nature or Wiley list</span><span class="ja tr">ACS・Elsevier・Springer・Wileyの対象誌</span></li>
+        <li><span class="en">Slots left (ACS, Springer, Wiley reset in January; Elsevier in April)</span><span class="ja tr">出版枠あり（ACS・Springer・Wileyは1月、Elsevierは4月開始）</span></li>
+        <li><span class="en">Choose OA in the publisher's system</span><span class="ja tr">出版社のシステムでOAを申請</span></li>
+        <li><span class="en">Q1 → <b>100%</b>. Not Q1 → you pay <b>¥50,000</b></span><span class="ja tr">Q1→<b>100%</b>／Q1以外→著者<b>5万円</b>負担</span></li></ol></div>
+      <div class="lane b"><b><span class="en">B · Q1 journal subsidy</span><span class="ja tr">B・Q1ジャーナル助成</span></b>
+        <ol><li><span class="en">You pay first (research funds or overseas remittance)</span><span class="ja tr">研究費で立替払／外国送金</span></li>
+        <li><span class="en">Journal is Q1</span><span class="ja tr">Q1ジャーナルである</span></li>
+        <li><span class="en">OA budget still open (April – mid-March)</span><span class="ja tr">OA予算が残っている（4月〜3月中旬）</span></li>
+        <li><span class="en">Apply → reviewed → <b>100%</b> or <b>50%</b> refunded by cost transfer</span><span class="ja tr">申請→確認→<b>100%</b>または<b>50%</b>を費用振替</span></li></ol></div>
+      <p class="foot"><span class="en">If Route A doesn't apply at any step, you fall through to Route B.</span><span class="ja tr">Aのどこかで該当しない場合はBへ進みます。</span></p>
+    </aside>
+  </div>
+</div></section>
+<section class="band" id="journals"><div class="wrap">
+  <h2><span class="en">Journal finder: is open access covered where you want to publish?</span><span class="ja tr">ジャーナル検索：投稿先のOA出版は支援対象？</span></h2>
+  <p class="sub"><span class="en">The journals in our 2026 特研 guidance, checked against the Library's agreement lists (Springer Nature OASE, updated 26 Nov 2026; Wiley hybrid and fully-OA APC lists, 12 Oct 2026), plus other journals in our field that the lists cover.</span><span class="ja tr">2026年度内容学特研ガイダンスの雑誌を、図書館の転換契約リスト（Springer Nature OASE 2026/11/26更新、Wiley 2026/10/12）と照合。リストに含まれる関連分野の雑誌も追加しています。</span></p>
+  <div class="jsum" id="jsum"></div>
+  <div class="row jctl">
+    <div class="seg" role="group" aria-label="List"><button data-g="g" aria-pressed="true">特研 international</button><button data-g="d" aria-pressed="false">国内誌 Domestic</button><button data-g="x" aria-pressed="false">Also covered / 関連誌</button></div>
+    <input type="search" id="jq" placeholder="Search journal / 雑誌名で検索" aria-label="Search journals">
+    <label class="chk"><input type="checkbox" id="jcov"> <span class="en">Covered by agreement only</span><span class="ja tr">転換契約対象のみ</span></label>
+    <label class="chk"><input type="checkbox" id="jq1"> <span class="en">Q1 only</span><span class="ja tr">Q1のみ</span></label>
+  </div>
+  <div class="scroll"><table class="jt stack" id="jt"></table></div>
+  <div class="legend2">
+    <p><b class="bd cov">In agreement</b> <span class="en">Route A: Q1 journal → 100% covered; otherwise you pay ¥50,000. Prices shown are Wiley's list APC before coverage.</span><span class="ja tr">ルートA：Q1誌は100%、それ以外は著者負担5万円。表示額はWileyの定価APC。</span></p>
+    <p><b class="bd chk2">Check list</b> <span class="en">Elsevier is in the agreement, but its title list wasn't in the files; ask the Library.</span><span class="ja tr">Elsevierは契約対象だが対象誌リスト未確認。図書館に確認。</span></p>
+    <p><b class="bd no">Not covered</b> <span class="en">Not on the agreement lists. Route B may still pay 50–100% if the journal is Q1 and you pay first.</span><span class="ja tr">契約対象外。Q1誌で立替払いすればルートBで50〜100%助成の可能性あり。</span></p>
+    <p class="foot"><span class="en">Publisher and access model for journals outside the lists come from general knowledge, not the Library's files; confirm on the journal's site. Best quartiles are SJR (Scopus) figures gathered from public metric sites on 2 Dec 2026; each row names its source and year. The Library decides which ranking it uses for "Q1".</span><span class="ja tr">リスト外の出版社・OA形態は一般情報に基づくため、各雑誌のサイトで確認してください。四分位は2026年12月2日に公開の指標サイトから収集したSJR（Scopus）の値で、行ごとに出典と年を表示しています。「Q1」の判定基準は図書館に確認してください。</span></p>
+  </div>
+</div></section>
+<section class="band news"><div class="wrap">
+  <h2><span class="en">What changed since the April handbook</span><span class="ja tr">4月版ハンドブックからの変更点</span></h2>
+  <div class="newsg" id="news"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2><span class="en">Kyoei Research Support: the five steps</span><span class="ja tr">教師教育デザイン学プログラム研究支援：5つのステップ</span></h2>
+  <p class="sub"><span class="en">Funding usually belongs in the preparation stage of your thesis timeline. Leave room for ethics review before data collection.</span><span class="ja tr">支援申請は修士論文・博士論文の準備段階に組み込みましょう。データ収集前の倫理審査の期間も考慮してください。</span></p>
+  <div class="flow">
+    <div class="fs"><b>Step 1</b><span class="en">Apply to society and Graduate School funding first. Then discuss the trip with your supervisor and the department head before the conference.</span><span class="ja tr">まず学会・研究科の支援に申請。そのうえで学会前に指導教員と講座主任に相談する。</span></div>
+    <div class="fs"><b>Step 2</b><span class="en">Your supervisor and the department head confirm whether support is available this year and how much.</span><span class="ja tr">指導教員と講座主任が、その年度の支援の可否と金額を確認。</span></div>
+    <div class="fs"><b>Step 3</b><span class="en">Your supervisor checks your drafts: abstract, poster, slides or paper.</span><span class="ja tr">指導教員が要旨・ポスター・スライド・論文などの原稿を確認。</span></div>
+    <div class="fs"><b>Step 4</b><span class="en">Travel and present. Use public transport; if you drive, only accommodation is covered.</span><span class="ja tr">学会で発表。公共交通機関を利用（自家用車の場合は宿泊費のみ）。</span></div>
+    <div class="fs"><b>Step 5</b><span class="en">Back home, submit your receipts as instructed, and send the conference name, dates, place and title to your supervisor and the department head.</span><span class="ja tr">帰着後、指示に従って領収書を提出し、学会名・日時・場所・発表タイトルを指導教員と講座主任に連絡。</span></div>
+  </div>
+</div></section>
+
+<section class="band news"><div class="wrap">
+  <h2><span class="en">Help with the work itself</span><span class="ja tr">研究・発表のためのリソース</span></h2>
+  <div class="res" id="res"></div>
+</div></section>
+
+<section class="band faq"><div class="wrap">
+  <h2><span class="en">Questions students ask</span><span class="ja tr">よくある質問</span></h2>
+  <details><summary><span class="en">Can I combine two sources for the same trip?</span><span class="ja tr">同じ出張に複数の支援を併用できますか？</span></summary>
+    <p><span class="en">Usually not in full. Graduate School conference funding requires that you receive no other support for that presentation. Green Wing Next lets you claim only the part you pay yourself, and only one of its three tracks per year. Ask before you apply to two.</span><span class="ja tr">原則として全額の併用はできません。研究科の学会発表支援は他からの支援がないことが条件です。グリーン・ウィング・ネクストは自己負担分のみ申請可、3種類のうち年度内1種類のみです。複数申請の前に相談してください。</span></p></details>
+  <details><summary><span class="en">Is any of this open to undergraduate research students?</span><span class="ja tr">学部生・研究生も対象ですか？</span></summary>
+    <p><span class="en">The Kyoei system and the Graduate School programs are for enrolled graduate students. Green Wing Next includes Faculty of Education undergraduates (B numbers). Talk to your supervisor about other options.</span><span class="ja tr">プログラム独自の支援と研究科の支援は在籍する大学院生が対象です。グリーン・ウィング・ネクストは教育学部生（B番号）も対象です。その他は指導教員に相談してください。</span></p></details>
+  <details><summary><span class="en">What about open-access fees (APCs)?</span><span class="ja tr">オープンアクセスの掲載料（APC）は？</span></summary>
+    <p><span class="en">Doctoral students can claim up to ¥50,000 through the Graduate School's Paper Publication program. The University Library also covers 50–100% of APCs for many journals; use the APC finder above.</span><span class="ja tr">博士課程後期の学生は研究科の学術論文発表支援で最大5万円を申請できます。図書館もAPCの50〜100%を支援しています。上の「APC支援ナビ」をご覧ください。</span></p></details>
+  <details><summary><span class="en">Have Kyoei students won society grants before?</span><span class="ja tr">学会の助成金を受けた先輩はいますか？</span></summary>
+    <p><span class="en">Yes. Both master's and doctoral students have received conference funding from societies listed here.</span><span class="ja tr">はい。修士・博士の学生がここに挙げた学会から発表助成を受けています。</span></p></details>
+  <p class="foot" style="margin-top:18px"><span class="en">Unofficial guide by the Kyoei faculty. Official guidelines and support offices have the final word. Education programs' office: ed-ken-zai@office.hiroshima-u.ac.jp</span><span class="ja tr">教員作成の非公式ガイドです。最終的には各募集要項と担当窓口に従ってください。教育系プログラム窓口：ed-ken-zai@office.hiroshima-u.ac.jp</span></p>
+</div></section>
+
+</div>
+<div id="tab-plan" hidden>
+<section class="band"><div class="wrap">
+  <h2><span class="en">Planning ahead: applications, letters and society deadlines</span><span class="ja tr">先を見据えた計画：出願・推薦状・学会の締切</span></h2>
+  <p class="sub"><span class="en">General advice for students heading to US graduate programs, how to ask for recommendation letters, and a live calendar of the societies named in our handbook, the 特研 guidance and faculty CVs.</span><span class="ja tr">米国大学院への出願、推薦状の依頼方法、そしてハンドブック・特研ガイダンス・教員のCVに挙がる学会の締切カレンダーです。</span></p>
+  <nav class="row pnav"><a class="chip" href="#plan-us">US grad timeline / 米国大学院</a><a class="chip" href="#plan-rec">Letters / 推薦状</a><a class="chip" href="#plan-soc">Society calendar / 学会カレンダー</a></nav>
+</div></section>
+
+<section class="band" id="plan-us"><div class="wrap">
+  <h2><span class="en">US graduate school: work back from the start date</span><span class="ja tr">米国大学院：入学時期から逆算する</span></h2>
+  <p class="sub"><span class="en">Most US programs start in late August, so a student finishing a Japanese master's in March has about five months between the two. Applications close roughly nine months before the start, and Fulbright closes about sixteen months before. The ladder below uses "fall of year X" as the target start.</span><span class="ja tr">米国の大学院の多くは8月下旬開始のため、3月に修士を修了すると約5か月の空きが生じます。出願締切は入学の約9か月前、フルブライトは約16か月前です。以下は「X年秋入学」を目標とした逆算表です。</span></p>
+  <ol class="ladder">
+    <li><b><span class="en">~24 months before (fall, year X−2)</span><span class="ja tr">約24か月前（X−2年秋）</span></b><span class="en">List programs and potential advisors whose recent papers match your topic. Email them a short note with your CV before you apply; in many PhD programs, admission depends on an advisor having space.</span><span class="ja tr">研究テーマに合う最近の論文を書いている指導教員候補とプログラムを洗い出す。出願前にCVを添えて簡潔なメールを送る（博士課程では受け入れ教員の枠が合否を左右することが多い）。</span></li>
+    <li><b><span class="en">Mar 1 – May 1, year X−1</span><span class="ja tr">X−1年3月1日〜5月1日</span></b><span class="en">Fulbright Japan's graduate study program takes applications in this window for study starting the following year, so it closes before you apply to the schools themselves. Plan your research statement now.</span><span class="ja tr">フルブライト（大学院留学プログラム）は翌年度渡米分をこの期間に募集。大学への出願より前に締め切られるため、研究計画書はこの時点で準備する。</span></li>
+    <li><b><span class="en">Spring–summer, year X−1</span><span class="ja tr">X−1年春〜夏</span></b><span class="en">Take TOEFL iBT or IELTS (scores are generally valid for two years) and the GRE only if your programs require it; many education and applied linguistics programs now make it optional. Draft the statement of purpose and a writing sample.</span><span class="ja tr">TOEFL iBTまたはIELTSを受験（スコアの有効期間は通常2年）。GREは必須のプログラムのみ（教育学・応用言語学では任意化が進む）。志望理由書とライティングサンプルを作成。</span></li>
+    <li><b><span class="en">Sep–Oct, year X−1</span><span class="ja tr">X−1年9〜10月</span></b><span class="en">Ask your recommenders (see the next section) at least 6–8 weeks before your earliest deadline. Present at a domestic conference if you can: it gives your letters and CV something concrete.</span><span class="ja tr">最も早い締切の6〜8週間前までに推薦状を依頼（次節参照）。可能なら国内学会で発表しておくと推薦状とCVに具体性が出る。</span></li>
+    <li><b><span class="en">Dec 1 – Jan 15, year X</span><span class="ja tr">X年12月1日〜1月15日</span></b><span class="en">PhD deadlines cluster here, and funding is often decided from the first round. This overlaps with Japanese thesis season (修論 drafts and submission in January), so finish applications by early December.</span><span class="ja tr">博士課程の締切はこの時期に集中し、奨学金は第1ラウンドで決まることが多い。修士論文の提出時期（1月）と重なるため、出願は12月上旬までに終える。</span></li>
+    <li><b><span class="en">Feb–Apr, year X</span><span class="ja tr">X年2〜4月</span></b><span class="en">Interviews (often online, mind the time difference) and offers. Many US schools follow the April 15 convention for accepting funded offers, so you can wait for all results before deciding.</span><span class="ja tr">面接（オンラインが多い。時差に注意）と合格通知。多くの米国大学は奨学金付きオファーの受諾期限を4月15日としているため、結果を揃えてから判断できる。</span></li>
+    <li><b><span class="en">Mar–Aug, year X</span><span class="ja tr">X年3〜8月</span></b><span class="en">Complete your Japanese degree, then the visa (I-20 or DS-2019, SEVIS fee, embassy interview) and housing. Leave room for the five-month gap: a summer research assistantship or conference presentation fits well.</span><span class="ja tr">修士修了後、ビザ手続き（I-20またはDS-2019、SEVIS費用、大使館面接）と住居の準備。約5か月の空白期間は研究補助や学会発表に充てるとよい。</span></li>
+  </ol>
+  <p class="foot"><span class="en">General guidance; each program sets its own deadlines and test rules. Fulbright window from Fulbright Japan's recent calls.</span><span class="ja tr">一般的な目安です。締切や試験要件は各プログラムで確認してください。フルブライトの期間は近年の募集要項に基づきます。</span></p>
+</div></section>
+
+<section class="band news" id="plan-rec"><div class="wrap">
+  <h2><span class="en">Asking for recommendation letters</span><span class="ja tr">推薦状の依頼方法</span></h2>
+  <div class="recg">
+    <div class="ni"><b><span class="en">When</span><span class="ja tr">いつ</span></b><span class="en">6–8 weeks before the earliest deadline; 10 weeks if it falls in December, because of year-end and thesis season. Send a reminder one week before.</span><span class="ja tr">最も早い締切の6〜8週間前。12月締切は年末・修論期と重なるため10週間前。締切1週間前にリマインド。</span></div>
+    <div class="ni"><b><span class="en">Who</span><span class="ja tr">誰に</span></b><span class="en">Three people who know your research and writing: your supervisor, a teacher from a research course, and someone who saw you present or collect data. Seniority matters less than detail.</span><span class="ja tr">研究と文章力を知る3名：指導教員、研究系授業の教員、発表やデータ収集を見た人。肩書きより具体性が大切。</span></div>
+    <div class="ni"><b><span class="en">What to send</span><span class="ja tr">渡すもの</span></b><span class="en">One packet: CV, statement draft, a list of programs with deadlines and submission links, two or three things you hope they can mention, and your best paper or poster.</span><span class="ja tr">まとめて1つ：CV、志望理由書の草稿、締切と提出リンク付きのプログラム一覧、触れてほしい点2〜3個、代表的な論文やポスター。</span></div>
+    <div class="ni"><b><span class="en">How it's submitted</span><span class="ja tr">提出方法</span></b><span class="en">Most US systems email the recommender a link after you enter their address, so register recommenders early. Waive your right to see the letter; committees trust confidential letters more.</span><span class="ja tr">多くの米国大学では推薦者のメールアドレスを登録するとリンクが送られるため、早めに登録。閲覧権は放棄（waive）するのが一般的で、評価も高い。</span></div>
+    <div class="ni"><b><span class="en">Language</span><span class="ja tr">言語</span></b><span class="en">Letters for US schools are in English. If a recommender prefers Japanese, ask the program whether a translation is accepted, and who must certify it. Do not draft the letter yourself.</span><span class="ja tr">米国向けは英語。推薦者が日本語を希望する場合は翻訳の可否と証明方法をプログラムに確認。推薦状を自分で下書きしない。</span></div>
+    <div class="ni"><b><span class="en">Afterwards</span><span class="ja tr">その後</span></b><span class="en">Thank each recommender and tell them the outcome. They will likely write for you again (Fulbright, fellowships, jobs).</span><span class="ja tr">推薦者にお礼と結果を伝える。今後も（フルブライト、フェローシップ、就職）書いてもらう可能性が高い。</span></div>
+  </div>
+</div></section>
+
+<section class="band" id="plan-soc"><div class="wrap">
+  <h2><span class="en">Society calendar</span><span class="ja tr">学会カレンダー</span></h2>
+  <p class="sub"><span class="en">Next meeting, call for presentations and journal deadlines for each society, checked against official pages on 2 Dec 2026. Where the next call isn't out yet, the usual month is shown from the latest cycle.</span><span class="ja tr">各学会の次回大会・発表募集・学会誌の締切（2026年12月2日に公式ページで確認）。次回の募集が未公開の場合は直近の実績から例年の時期を表示しています。</span></p>
+  <div class="row" style="margin:12px 0">
+    <div class="seg" role="group" aria-label="Region"><button data-r="all" aria-pressed="true">All / すべて</button><button data-r="jp" aria-pressed="false">Japan / 国内</button><button data-r="intl" aria-pressed="false">International / 国際</button></div>
+    <label class="chk"><input type="checkbox" id="sopen"> <span class="en">Open now only</span><span class="ja tr">受付中のみ</span></label>
+  </div>
+  <div class="scroll"><table class="jt stack" id="soc"></table></div>
+  <p class="foot"><span class="en">"Source" shows where the society is named: H = funding handbook, T = 特研 guidance, CV = faculty CVs. Always confirm on the society's own page before submitting.</span><span class="ja tr">「出典」はH＝ハンドブック、T＝特研ガイダンス、CV＝教員のCV。応募前に必ず各学会の公式ページで確認してください。</span></p>
+</div></section>
+</div>
+
+<script>
+{
+const T=(en,ja)=>({en,ja});
+// status windows: [open, close(inclusive), label]
+const P=[
+// ---------- Tier 1: University ----------
+{t:1,cat:["fellow"],who:["phd"],n:T("HU SPRING Next-Generation Fellowship","創発的次世代研究者育成・支援プログラム（SPRING）"),
+ amt:T("¥190k/mo + ¥400k/yr","月19万円＋研究費年40万円"),
+ by:T("Hiroshima University (MEXT/JST SPRING)","広島大学（文部科学省・JST）"),
+ el:[T("Doctoral students; stipend limited to Japanese nationals and some permanent-resident statuses under MEXT policy","博士課程後期学生。文部科学省の方針により生活費支援は日本国籍・永住者等に限定"),T("Fellows get extra programs: interdisciplinary team grants and research-abroad support","採択者は総合知研究支援・海外研究活動支援などにも応募可")],
+ note:T("Fellows cannot also claim the Graduate School paper publication support.","採択者は研究科の学術論文発表支援の対象外です。"),
+ win:[["2026-05-15","2026-06-30","Call for Oct 2026 / Apr 2027 start","2026年10月・2027年4月開始分"]],est:true,
+ links:[["Guidelines (JP) 募集要項","https://www.hiroshima-u.ac.jp/system/files/290312/01_%E3%80%90SPRING%E3%80%91%20%E5%BA%83%E5%B3%B6%E5%A4%A7%E5%AD%A6%E5%89%B5%E7%99%BA%E7%9A%84%E6%AC%A1%E4%B8%96%E4%BB%A3%E7%A0%94%E7%A9%B6%E8%80%85%E8%82%B2%E6%88%90%E3%83%BB%E6%94%AF%E6%8F%B4%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%A0%E3%80%80%E5%8B%9F%E9%9B%86%E8%A6%81%E9%A0%85%EF%BC%882026%E5%B9%B410%E6%9C%88%E3%83%BB2027%E5%B9%B44%E6%9C%88%E6%94%AF%E6%8F%B4%E9%96%8B%E5%A7%8B%E5%88%86%EF%BC%89.pdf"]]},
+{t:1,cat:["abroad"],who:["ms","phd"],n:T("HU-GRIP research study abroad (JASSO)","研究留学・海外インターンシップ（HU-GRIP）"),
+ amt:T("JASSO scholarship","JASSO奨学金"),
+ by:T("Hiroshima University · faculty-recommended","広島大学（教員推薦型）"),
+ el:[T("3rd-year undergraduates and up, and graduate students","学部3年次以上および大学院生"),T("Research stay of one month or more at a partner university or institute; results feed into your thesis","協定校・研究機関で1か月以上の研究留学。成果を学位論文に活用")],
+ win:[],links:[["FY2026 guidelines 募集要項","https://momiji.hiroshima-u.ac.jp/momiji-top/learning/2635e7916f403ec6eebd7bdf0d4fed62cbdab0f9.pdf"]],
+ note:T("Ask your supervisor early: applications go through faculty recommendation.","教員推薦型のため、早めに指導教員に相談してください。")},
+{t:1,cat:["conf"],who:["ms","phd"],n:T("RIHE international conference support (higher-education topics)","高等教育研究開発センター 国際学会発表支援"),
+ amt:T("up to ¥100k–150k","10〜15万円程度"),
+ by:T("Research Institute for Higher Education (RIHE)","広島大学高等教育研究開発センター"),
+ el:[T("Graduate students presenting overseas on higher-education research, with supervisor permission","高等教育に関する研究を海外学会で発表する大学院生（指導教員の許可が必要）"),T("No double funding with lab, society or foundation money, except topping up the amount above the cap","研究室・学会・財団等との重複受給は不可（上限超過分の補填は可）")],
+ win:[],links:[["FY2026 call 公募要領","https://rihe.hiroshima-u.ac.jp/wp/wp-content/uploads/2026/04/d791b34d970694ff005e07188b258f96.pdf"]],
+ note:T("Only fits if your topic is higher education (e.g., university English programs).","研究テーマが高等教育（大学英語教育など）の場合に限ります。")},
+{t:1,cat:["pub"],who:["ms","phd"],n:T("Library APC support (open-access fees)","図書館 APC支援（オープンアクセス掲載料）"),
+ amt:T("50–100% of APC","APCの50〜100%"),
+ by:T("Hiroshima University Library · 2026 scheme","広島大学図書館（2026年）"),
+ el:[T("Route A: transformative agreements with ACS, Elsevier, Springer Nature and Wiley; Q1 journals fully covered, others for a ¥50,000 author share","A：ACS・Elsevier・Springer・Wileyとの転換契約。Q1誌は100%、それ以外は著者負担5万円"),T("Route B: Q1 journal subsidy from the Library's OA budget (April to mid-March, first come, first served)","B：Q1ジャーナル掲載論文のAPC助成（4月〜3月中旬、予算がなくなり次第終了）"),T("Wiley fully-OA journals: request support when you submit, not after acceptance","WileyのフルOA誌は投稿時に申請")],
+ note:T("Use the step-by-step finder below this list to see which route fits your paper.","下の「APC支援ナビ」で自分の論文に合う方法を確認できます。"),
+ win:[["","","Route B budget: April – mid-March","B：4月〜3月中旬"]],roll:true,
+ links:[["Find your route ↓ 経路を確認","#apc"]]},
+// ---------- Tier 2: Graduate School / Faculty ----------
+{t:2,cat:["conf"],who:["ms","phd"],n:T("Graduate School Student Conference Funding","人間社会科学研究科 学会発表支援事業"),
+ amt:T("¥30k JP · ¥100k abroad","国内3万円・国外10万円"),
+ by:T("Graduate School of Humanities and Social Sciences","大学院人間社会科学研究科"),
+ el:[T("Master's, doctoral and professional students who present as main presenter (oral or poster)","修士・博士・専門職の学生で、筆頭演者として口頭・ポスター発表する者"),T("No other funding for that presentation; one award per fiscal year; not on leave","当該発表で他から支援を受けていない・同年度未受給・休学中でない"),T("Covers registration, public transport (airfare to nearest airport) and accommodation; online events: registration only","参加登録費・公共交通機関の交通費（最寄り空港まで）・宿泊費。オンラインは参加費のみ")],
+ how:[T("Get your main advisor's approval, then submit the Microsoft Form with abstract, acceptance email and approval","主指導教員の承認を得て、要旨・採択通知・承認書類を添えてMicrosoft Formsで申請"),T("After presenting, submit Form 1 with proof of attendance and original receipts","発表後、様式1・参加証明・領収書原本を提出")],
+ win:[["2026-12-01","2026-12-31","2nd period · presentations 1 Aug 2026 – 31 Jan 2027","第2期・2026/8/1〜2027/1/31の発表"]],
+ links:[["Program page 事業ページ","https://www.hiroshima-u.ac.jp/gshs/student_conference_funding"],["2026 guideline (EN)","https://www.hiroshima-u.ac.jp/system/files/306336/Guideline%20for%20Academic%20Year%202026%20Student%20Conference%20Funding%20%282nd%20%20period%29%28En%29.pdf"],["Apply 申請フォーム","https://forms.cloud.microsoft/r/fWsPiApSTw"]],
+ chg:T("New application form link for 2026. Results after 1 Feb 2027. A Feb–Mar 2027 talk goes to next year's 1st period (keep receipts).","2026年度は申請フォームのURLが変更。結果は2027年2月1日以降。2027年2〜3月の発表は翌年度第1期へ（領収書を保管）。")},
+{t:2,cat:["pub"],who:["phd"],n:T("Graduate School Paper Publication Support","人間社会科学研究科 学術論文発表支援事業"),
+ amt:T("up to ¥50,000","上限5万円"),
+ by:T("Graduate School of Humanities and Social Sciences","大学院人間社会科学研究科"),
+ el:[T("Doctoral (late-stage) students, sole or first/corresponding author, one paper per year","博士課程後期学生、単著または筆頭（責任著者含む）、年1編"),T("Article accepted and fees paid 1 Jan – 31 Dec 2026; fees not paid by the university","2026/1/1〜12/31に掲載決定・支払完了。大学経費で支払済みのものは対象外"),T("Not for SPRING, AI or women's STEM fellows; no gift authorship; co-authors must not have paid","SPRING等の採択者は対象外。ギフトオーサーシップ不可。共著者が支払ったものは不可")],
+ how:[T("Upload DOI or acceptance notice, invoice, receipt, and the signed advisor form","DOIまたは掲載決定通知・請求書・領収書・指導教員の承認様式をアップロード")],
+ win:[["2026-06-01","2026-12-31","Rolling · Sept completers by 30 Jun","随時受付（9月修了者は6/30まで）"]],
+ links:[["Program page 事業ページ","https://www.hiroshima-u.ac.jp/gshs/student_paper_publication_funding"],["2026 guideline (EN)","https://www.hiroshima-u.ac.jp/system/files/290081/Guidelines%20for%20Academic%20Year%202026%20Student%E2%80%99s%20Paper%20Publication%20Funding%20%28En%29.pdf"],["Apply 申請フォーム","https://forms.office.com/r/n1vnMiPC3J"]],
+ chg:T("Now rolling from June, with the payment window moved to the calendar year (Jan–Dec 2026). Papers from your own research count, not only the dissertation.","6月から随時受付に変更。支払期間は暦年（2026年1〜12月）に。博士論文の一部だけでなく、自身が主体となった研究の論文も対象。")},
+{t:2,cat:["abroad"],who:["ms","phd"],n:T("Green Wing Next · International Activity Support","グリーン・ウィング・ネクスト 国際活動支援"),
+ amt:T("¥10k JP · ¥50k Asia · ¥100k other","国内1万・アジア5万・その他10万円"),
+ by:T("Faculty of Education scholarship (successor to Green Wing)","教育学部国際支援奨学金（グリーン・ウィング後継）"),
+ el:[T("Open to Kyoei (Teacher Education Design) and other education/psychology programs of our Graduate School","教師教育デザイン学など本研究科の教育・心理系プログラムの学生も対象"),T("Training, internships or similar at institutions in Japan or abroad, starting 1 Apr 2026 – 31 Mar 2027; no language courses","国内外の教育・研究機関での研修・インターン等（2026/4/1〜2027/3/31開始、語学研修は除く)"),T("Language-test proof and cost documents are required; JSPS/SPRING fellows excluded","語学力証明と経費根拠書類が必須。学振・SPRING等の採用者は対象外")],
+ how:[T("Advisor approval → Microsoft Form → reply to the office's email with documents","指導教員の承認→Formsで申請→事務からのメールに書類を添付して返信"),T("Report within 2 weeks of returning; attend the year-end report meeting","活動後2週間以内に報告。年度の成果報告会に参加")],
+ win:[["2026-06-29","2026-07-24","Round I · 17:00","第I期・17時まで"],["2026-11-16","2026-12-11","Round II · 17:00","第II期・17時まで"]],
+ links:[["Round guidelines (JP) 募集要項","https://www.hiroshima-u.ac.jp/system/files/294139/01_%E5%8B%9F%E9%9B%86%E8%A6%81%E9%A0%85_%E5%9B%BD%E9%9A%9B%E6%B4%BB%E5%8B%95%E6%94%AF%E6%8F%B4.pdf"]],
+ chg:T("New for FY2026. Only one of the three Green Wing Next tracks per year.","2026年度新設。3種類のうち年度内1種類のみ申請可。"),isNew:true},
+{t:2,cat:["abroad"],who:["ms","phd"],n:T("Green Wing Next · Overseas Dispatch / Study Abroad","グリーン・ウィング・ネクスト 海外派遣・留学支援"),
+ amt:T("up to ¥1,000,000","上限100万円"),
+ by:T("Faculty of Education scholarship","教育学部国際支援奨学金"),
+ el:[T("Same programs as above, including Kyoei; about 2 awards","上記と同じ対象プログラム（教師教育デザイン学含む）、採用2名程度"),T("Stays of about one month or more: exchange agreements, self-arranged study at an overseas university or institute","約1か月以上の協定派遣・海外の大学や研究機関での私費留学など"),T("Other scholarships allowed if declared","他奨学金との併給は申請書に記載すれば可")],
+ how:[T("Email the office first, then hand in printed documents in person","事前に事務へメールで連絡し、書類を窓口に持参")],
+ win:[["2026-06-29","2026-07-24","Round I · 17:00","第I期・17時まで"],["2026-11-16","2026-12-11","Round II · 17:00","第II期・17時まで"]],
+ links:[["Guidelines (JP) 募集要項","https://www.hiroshima-u.ac.jp/system/files/294140/02-01_%E5%8B%9F%E9%9B%86%E8%A6%81%E9%A0%85_%E6%B5%B7%E5%A4%96%E6%B4%BE%E9%81%A3%E3%83%BB%E7%95%99%E5%AD%A6%E6%94%AF%E6%8F%B4.pdf"]],isNew:true},
+{t:2,cat:["conf"],who:[],n:T("Green Wing Next · International Conference Support","グリーン・ウィング・ネクスト 国際学会・シンポジウム参加支援"),
+ amt:T("Not for our Graduate School","本研究科は対象外"),
+ by:T("Faculty of Education scholarship","教育学部国際支援奨学金"),
+ el:[T("Only Faculty of Education, Special Needs course and Graduate School of Education students (B, D, S numbers)","教育学部・特別支援教育特別専攻科・教育学研究科の学生のみ（B・D・S番号）"),T("Humanities and Social Sciences students should use the Graduate School Conference Funding instead","人間社会科学研究科の学生は研究科の学会発表支援を利用")],
+ win:[],links:[["Guidelines (JP) 募集要項","https://www.hiroshima-u.ac.jp/system/files/294142/03_%E5%8B%9F%E9%9B%86%E8%A6%81%E9%A0%85_%E5%9B%BD%E9%9A%9B%E5%AD%A6%E4%BC%9A%E7%AD%89%E5%8F%82%E5%8A%A0%E6%94%AF%E6%8F%B4.pdf"]],
+ chg:T("Listed so Kyoei students don't apply to it by mistake.","誤って申請しないよう掲載しています。"),na:true},
+{t:2,cat:["conf","abroad"],who:[],n:T("Green Wing Education Scholarship (original)","グリーン・ウィング教育奨学金"),
+ amt:T("Ended","終了"),
+ by:T("Endowed by Satoshi Matsuo, former Calbee chairman","カルビー元会長 松尾聰氏の寄附"),
+ el:[T("The FY2025 round was the last; replaced by Green Wing Next from FY2026","2025年度で募集終了。2026年度からグリーン・ウィング・ネクストへ")],
+ win:[],links:[["2025 page","https://www.hiroshima-u.ac.jp/ed/bosyu2025"]],ended:true},
+// ---------- Tier 3: Program ----------
+{t:3,cat:["conf"],who:["ms","phd"],n:T("Kyoei Research Support System","教師教育デザイン学プログラム 研究支援制度"),
+ amt:T("¥50k per JP trip · ¥100k abroad","国内1回5万円・国外1回10万円"),
+ by:T("Educational Design for Teacher Educators Program · discuss with your supervisor and department head","教師教育デザイン学プログラム（指導教員・講座主任に相談）"),
+ el:[T("A last resort: apply to academic societies and the Graduate School's Conference Funding first","最後の手段：まず学会や研究科の学会発表支援に申請すること"),T("Only for presenting a paper; attending without presenting is not covered","研究発表が条件。参加のみは対象外"),T("Up to ¥100,000 per degree (master's or PhD). Students who do both can use it in each, up to ¥200,000 in total","在学期間中に計10万円まで（修士・博士それぞれ）。両方在籍すれば計20万円まで"),T("Each trip: up to ¥50,000 in Japan, ¥100,000 overseas (so two domestic trips fit in one degree)","1回あたり国内5万円・国外10万円まで（国内なら2回利用可）"),T("If many apply, students not yet supported come first. Full-time workers with sufficient income cannot use it","申請多数の場合は未受給者を優先。十分な収入のある常勤の社会人学生は対象外")],
+ how:[T("Before the conference: discuss with your supervisor and department head. Your supervisor checks the quality of your paper","学会前に指導教員と講座主任に相談。指導教員が発表内容を確認"),T("After: submit your receipts (public transport and hotel) as instructed. Driving means accommodation only","帰着後、指示に従って領収書（公共交通機関・宿泊）を提出。自家用車の場合は宿泊費のみ"),T("After: send your supervisor and department head the conference name, dates, place and title (for KPI reports and the website)","帰着後、学会名・開催日時・場所・発表タイトルを指導教員と講座主任に連絡（KPI報告・HP掲載用）")],
+ note:T("Rules and amounts can change each year. Discuss with your supervisor and department head before you plan around it.","規定・金額は年度により変わります。計画前に指導教員と講座主任に相談してください。"),
+ win:[["","","Year-round · tell us before the conference","通年・学会前に連絡"]],roll:true,
+ links:[["Ethics review 倫理審査","https://ethics.hiroshima-u.ac.jp/"]]},
+// ---------- External (shown under tier 3) ----------
+{t:3,ext:true,cat:["conf"],who:["ms","phd"],n:T("JALT · SIG conference grants","全国語学教育学会（JALT）SIG助成"),
+ amt:T("e.g. up to ¥30k","例：上限3万円"),by:T("The Japan Association for Language Teaching","JALT"),
+ el:[T("Several SIGs offer conference grants to members (e.g., Teacher Development SIG, up to ¥30,000 inside Japan)","各SIGが会員向けに大会参加助成を提供（例：TD SIGは国内上限3万円）"),T("JALT Research Grants are not open to full-time graduate students","JALT研究助成金はフルタイムの大学院生は対象外")],
+ win:[],links:[["jalt.org","https://jalt.org/"]]},
+{t:3,ext:true,cat:["conf"],who:["ms","phd"],n:T("JASELE · student member conference grant","全国英語教育学会 学生会員研究大会参加助成"),
+ amt:T("See society","学会HP参照"),by:T("Japan Society of English Language Education","全国英語教育学会"),
+ el:[T("Student members; check the current call on the society site","学生会員対象。最新の募集は学会HPで確認")],
+ win:[],links:[["jasele.jp","https://www.google.com/search?q=%E5%85%A8%E5%9B%BD%E8%8B%B1%E8%AA%9E%E6%95%99%E8%82%B2%E5%AD%A6%E4%BC%9A%20ARELE%20%E6%8A%95%E7%A8%BF"]]},
+{t:3,ext:true,cat:["conf"],who:["ms","phd"],n:T("Other societies to watch","その他の学会"),
+ amt:T("Varies","各種"),by:T("CASELER · JACET · IAPLL · AERA · ELSJ","中国地区英語教育学会・JACET・IAPLL・AERA・日本英文学会"),
+ el:[T("CASELER research funds, JACET, IAPLL and AERA student travel awards, and the English Literary Society of Japan","CASELER研究費、JACET、IAPLL・AERAの学生向け旅費助成、日本英文学会など")],
+ win:[],links:[["JACET","https://www.jacet.org/"],["IAPLL","https://www.iapll.com/"],["AERA","https://www.aera.net/"]]}
+];
+
+const NEWS=[
+[T("Green Wing has ended","グリーン・ウィング教育奨学金は終了"),T("FY2025 was its last call. Green Wing Next replaces it, and two of its three tracks are open to Kyoei students.","2025年度で最終募集。後継のグリーン・ウィング・ネクストは3種類中2種類が本プログラムの学生も対象です。")],
+[T("Green Wing Next conference track excludes us","ネクストの学会参加支援は対象外"),T("Humanities and Social Sciences students present with the Graduate School's Conference Funding instead.","人間社会科学研究科の学生は研究科の学会発表支援を使います。")],
+[T("Conference Funding: new form, new window","学会発表支援：フォームと対象期間を更新"),T("2nd period opens 1–31 Dec 2026 for talks from Aug 2026 to Jan 2027, with a new Microsoft Form link.","第2期は2026年12月1〜31日受付、2026年8月〜2027年1月の発表が対象。申請フォームURLも変更。")],
+[T("Paper support is now rolling","論文発表支援は随時受付に"),T("Apply any time from 1 Jun to 31 Dec 2026 for fees paid in calendar 2026; up to ¥50,000.","2026年6月1日〜12月31日に随時申請。2026年中に支払った掲載料が対象、上限5万円。")],
+[T("Prioritised dates explained","優先期間について"),T("The handbook's 1 Feb–31 Jul window is the 1st period; the 2nd period covers 1 Aug–31 Jan.","ハンドブックの2/1〜7/31は第1期の対象期間。第2期は8/1〜1/31が対象です。")],
+[T("Contacts list grew","窓口一覧の追加"),T("Education Data Science now shares the education programs' office (ed-ken-zai).","教育データサイエンスも教育系窓口（ed-ken-zai）の担当に追加されました。")]
+];
+const RES=[
+["Statistical Design & Consulting","統計相談","https://hu-math.wixsite.com/toukeisoudan"],
+["Writing Center","ライティングセンター","https://www.hiroshima-u.ac.jp/en/wrc"],
+["Poster printing (Media Center)","ポスター印刷（情報メディア教育研究センター）","https://www.media.hiroshima-u.ac.jp/services/print/poster/"],
+["Research ethics review","研究倫理審査","https://ethics.hiroshima-u.ac.jp/"],
+["PPDAC problem-solving cycle","PPDACサイクル","https://dataschools.education/about-data-literacy/ppdac-the-data-problem-solving-cycle/"],
+["Seeing Theory (statistics visualised)","Seeing Theory（統計の可視化）","https://seeing-theory.brown.edu/"],
+["Open Science Framework","OSF","https://osf.io/"],
+["Better Scientific Poster (Mike Morrison)","より良い学会ポスター","https://osf.io/ef53g/"],
+["Oral presentation tips (Scitable, Nature)","口頭発表のコツ","https://www.nature.com/scitable/"]
+];
+
+const now=new Date();const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+const D=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const fmtE=d=>d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+const fmtJ=d=>`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`;
+const B=(o,tag="span")=>`<${tag} class="en">${o.en}</${tag}><${tag} class="ja tr">${o.ja}</${tag}>`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function status(p){
+  if(p.ended)return["closed",T("Ended","終了")];
+  if(p.na)return["closed",T("Not eligible","対象外")];
+  if(p.roll)return["roll",T("Year-round","通年")];
+  let next=null;
+  for(const w of p.win){const o=D(w[0]),c=D(w[1]);if(today>=o&&today<=c)return["open",T(`Open · closes ${fmtE(c)}`,`募集中・${fmtJ(c)}締切`),c];if(o>today&&(!next||o<next))next=o}
+  if(next)return["up",T(`Opens ${fmtE(next)}`,`${fmtJ(next)}受付開始`)];
+  if(p.win.length)return["closed",T(p.est?"Closed · watch for next call":"Closed for this year","今年度の受付終了")];
+  return["roll",T("See guidelines","要項を確認")];
+}
+const st={cat:"all",who:"",open:false};
+function match(p){
+  if(st.cat!=="all"&&!p.cat.includes(st.cat))return false;
+  if(st.who&&!p.who.includes(st.who))return false;
+  if(st.open&&status(p)[0]!=="open")return false;
+  return true;
+}
+function card(p){
+  const [k,lab]=status(p);
+  const wins=p.win.filter(w=>w[0]).map(w=>`<li><span class="when">${fmtE(D(w[0]))} – ${fmtE(D(w[1]))}</span><span>${B(T(w[2],w[3]))}</span></li>`).join("")||(p.win[0]?`<li><span class="when">—</span><span>${B(T(p.win[0][2],p.win[0][3]))}</span></li>`:"");
+  return `<details class="c"><summary>
+    <div class="ct"><h3>${B(p.n)}</h3><span class="amt">${B(p.amt)}</span></div>
+    <div class="tags"><span class="tag st ${k}">${B(lab)}</span>${p.isNew?`<span class="tag flag">${B(T("New","新設"))}</span>`:""}${p.ended?`<span class="tag flag end">${B(T("Ended 2025","2025年度終了"))}</span>`:""}${p.ext?`<span class="tag">${B(T("Society","学会"))}</span>`:""}${p.who.map(w=>`<span class="tag">${w==="ms"?B(T("Master's","前期")):B(T("Doctoral","後期"))}</span>`).join("")}</div>
+  </summary><div class="cb">
+    <p style="color:var(--mut);font-size:14px">${B(p.by)}</p>
+    <h4>${B(T("Who and what","対象・条件"))}</h4><ul>${p.el.map(e=>`<li>${B(e)}</li>`).join("")}</ul>
+    ${p.how?`<h4>${B(T("How to apply","申請方法"))}</h4><ul>${p.how.map(e=>`<li>${B(e)}</li>`).join("")}</ul>`:""}
+    ${wins?`<h4>${B(T("Application windows","募集期間"))}</h4><ul class="dls">${wins}</ul>`:""}
+    ${p.note?`<p class="chg" style="background:var(--tint-b)">${B(p.note)}</p>`:""}
+    ${p.chg?`<p class="chg"><b>${B(T("Changed:","変更点："))}</b> ${B(p.chg)}</p>`:""}
+    <div class="links">${p.links.map(l=>`<a href="${esc(l[1])}">${esc(l[0])}</a>`).join("")}</div>
+  </div></details>`;
+}
+const TIERS=[[1,T("University","大学全体"),T("Hiroshima University-wide programs and fellowships","広島大学全体の支援・フェローシップ")],[2,T("Graduate School & Faculty","研究科・教育学部"),T("Humanities and Social Sciences, plus Faculty of Education scholarships","人間社会科学研究科と教育学部の奨学金")],[3,T("Our program & societies","プログラム・学会"),T("Kyoei's own system, then academic societies","教師教育デザイン学プログラム独自の制度と学会の助成")]];
+function render(){
+  let total=0;
+  document.getElementById("tiers").innerHTML=TIERS.map(([t,h,d])=>{
+    const ps=P.filter(p=>p.t===t&&match(p));total+=ps.length;
+    const own=ps.filter(p=>!p.ext),ext=ps.filter(p=>p.ext);
+    return `<section class="tier t${t}"><header><h2>${B(h)}</h2><p>${B(d)}</p><span class="n">${B(T(`${ps.length} shown`,`${ps.length}件`))}</span></header>
+      ${own.map(card).join("")}${ext.length?`<h3 style="margin:16px 0 8px;font-size:15px;color:var(--mut)">${B(T("Academic societies","学会の助成"))}</h3>${ext.map(card).join("")}`:""}
+      ${ps.length?"":`<p class="empty">${B(T("Nothing here matches these filters.","条件に合う支援はありません。"))}</p>`}</section>`;
+  }).join("");
+  document.getElementById("count").innerHTML=B(T(`Showing ${total} of ${P.length}`,`${P.length}件中${total}件を表示`));
+}
+function rail(){
+  const items=[];
+  P.forEach(p=>p.win.forEach(w=>{if(!w[0])return;const o=D(w[0]),c=D(w[1]);if(c<today)return;items.push({p,w,o,c,open:today>=o})}));
+  items.sort((a,b)=>a.c-b.c);
+  const top=items.slice(0,4);
+  document.getElementById("rail").innerHTML=top.length?top.map(i=>{
+    const days=Math.round(((i.open?i.c:i.o)-today)/864e5);
+    return `<div class="dl ${i.open?"":"soon"}"><span class="d">${days}<small>${B(T(i.open?(days===1?"day left":"days left"):"days to open",i.open?"日後に締切":"日後に開始"))}</small></span>
+      <b>${B(i.p.n)}</b><span class="w">${B(T(`${i.open?"Closes":"Opens"} ${fmtE(i.open?i.c:i.o)} · ${i.w[2]}`,`${fmtJ(i.open?i.c:i.o)}${i.open?"締切":"開始"}・${i.w[3]}`))}</span></div>`}).join("")
+   :`<p class="empty">${B(T("No dated calls are open right now. Check the tiers below for year-round options.","現在、期限付きの募集はありません。通年の支援は下をご覧ください。"))}</p>`;
+}
+document.getElementById("news").innerHTML=NEWS.map(n=>`<div class="ni"><b>${B(n[0])}</b>${B(n[1])}</div>`).join("");
+document.getElementById("res").innerHTML=RES.map(r=>`<a href="${esc(r[2])}">${esc(r[0])}<span>${esc(r[1])}</span></a>`).join("");
+document.getElementById("fl").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const k=b.dataset.k,v=b.dataset.v;
+  if(k==="cat"){st.cat=v;document.querySelectorAll('[data-k="cat"]').forEach(x=>x.setAttribute("aria-pressed",x===b))}
+  else if(k==="who"){st.who=st.who===v?"":v;document.querySelectorAll('[data-k="who"]').forEach(x=>x.setAttribute("aria-pressed",x.dataset.v===st.who))}
+  else{st.open=!st.open;b.setAttribute("aria-pressed",st.open)}
+  render()});
+function setLang(l){document.body.className="l-"+l;document.documentElement.lang=l==="ja"?"ja":"en";document.querySelectorAll(".topbar .seg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===l));try{localStorage.setItem("kyoei-lang",l)}catch(e){}}
+document.querySelectorAll(".topbar .seg button").forEach(b=>b.addEventListener("click",()=>setLang(b.dataset.l)));
+let sv=null;try{sv=localStorage.getItem("kyoei-lang")}catch(e){}if(sv)setLang(sv);
+
+const W={
+ a1:{q:T("Is your journal on the transformative-agreement list?","転換契約の対象誌ですか？"),h:T("Publishers: ACS, Elsevier, Springer Nature, Wiley. Ask the Library for the current journal list.","ACS・Elsevier・Springer・Wiley。最新の対象誌リストは図書館で確認。"),o:[[T("Yes, it's on the list","はい、対象誌です"),"a2"],[T("No / not sure it is","いいえ・対象外"),"b1"]]},
+ a2:{q:T("Are publication slots still available this year?","今年度の出版枠は残っていますか？"),h:T("First come, first served. ACS, Springer and Wiley slots start in January; Elsevier in April.","先着順。ACS・Springer・Wileyは1月、Elsevierは4月から。"),o:[[T("Yes, slots remain","はい、枠があります"),"a3"],[T("No, they've run out","いいえ、枠がありません"),"b1"]]},
+ a3:{q:T("Will you choose open-access publication in the publisher's system?","出版社のシステムでOA出版を申請しますか？"),h:T("Wiley fully-OA journals: this request is made at submission.","WileyのフルOA誌は投稿時に申請します。"),o:[[T("Yes","はい"),"a4"],[T("No","いいえ"),"b1"]]},
+ a4:{q:T("Is the journal Q1?","Q1ジャーナルですか？"),o:[[T("Yes, Q1","はい、Q1です"),"rA100"],[T("No","いいえ"),"a5"]]},
+ a5:{q:T("Are you willing to pay ¥50,000 yourself?","著者負担5万円を支払いますか？"),h:T("The agreement covers the rest of the APC.","残りのAPCは転換契約でカバーされます。"),o:[[T("Yes, I'll pay ¥50,000","はい、5万円を負担します"),"rA50"],[T("No","いいえ"),"rNone"]]},
+ b1:{q:T("Route B: will you pay the APC first yourself?","ルートB：APCを立て替えて支払いますか？"),h:T("Through research funds (advance payment) or overseas remittance. The subsidy is refunded afterwards.","研究費での立替払または外国送金。助成は後から費用振替されます。"),o:[[T("Yes","はい"),"b2"],[T("No","いいえ"),"rNone"]]},
+ b2:{q:T("Is the journal Q1?","Q1ジャーナルですか？"),o:[[T("Yes, Q1","はい、Q1です"),"b3"],[T("No","いいえ"),"rNone"]]},
+ b3:{q:T("Is the Library's OA budget still open?","図書館のOA予算は残っていますか？"),h:T("Runs from April to mid-March and ends when the budget runs out.","4月〜3月中旬。予算がなくなり次第終了。"),o:[[T("Yes, it's open","はい、残っています"),"b4"],[T("No, it's closed","いいえ、終了しました"),"rNone"]]},
+ b4:{q:T("Which of these describes your paper?","次のうちどれに当てはまりますか？"),o:[[T("Nature sister journal or Science Advances","Nature姉妹誌・Science Advances"),"rB100"],[T("First or corresponding author is 35 or under","筆頭または責任著者が35歳以下"),"rB100"],[T("Part of J-PEAKS","J-PEAKS関係"),"rB100"],[T("None of these (author 36 or over)","いずれでもない（36歳以上）"),"rB50"]]},
+ rA100:{r:"100%",t:T("Fully covered through the agreement","転換契約で全額助成"),s:[T("Choose OA in the publisher's system and name Hiroshima University","出版社のシステムでOAを選択し、広島大学所属を選ぶ"),T("The Library approves it against the agreement; you pay nothing","図書館が承認し、著者負担なし")]},
+ rA50:{r:"¥50,000",t:T("You pay ¥50,000; the agreement covers the rest","著者負担5万円、残りは転換契約で支援"),s:[T("Give the Library your accounting codes (which budget the ¥50,000 comes from)","図書館に会計情報（5万円の支出元）を連絡"),T("The paper is published open access","OAで出版"),T("The Library completes the cost-transfer procedure","図書館が費用振替手続きを行う")]},
+ rB100:{r:"100%",t:T("Q1 subsidy, full amount (if approved)","Q1助成・全額（採択の場合）"),s:[T("Pay the APC first from research funds or by overseas remittance","研究費で立替払または外国送金でAPCを支払う"),T("Apply to the Library; it checks the content and notifies you","図書館に助成を申請→内容確認→採否の通知"),T("Once the accounting system shows it as paid, the subsidy is moved by cost transfer","会計システムで支払済を確認後、費用振替")]},
+ rB50:{r:"50%",t:T("Q1 subsidy, half the APC (if approved)","Q1助成・50%（採択の場合）"),s:[T("Pay the APC first from research funds or by overseas remittance","研究費で立替払または外国送金でAPCを支払う"),T("Apply to the Library; it checks the content and notifies you","図書館に助成を申請→内容確認→採否の通知"),T("Once the accounting system shows it as paid, half is moved by cost transfer","会計システムで支払済を確認後、50%を費用振替")]},
+ rNone:{r:"—",none:true,t:T("No Library subsidy on this path","この経路ではAPC助成なし"),s:[T("Doctoral students: try the Graduate School Paper Publication Support (up to ¥50,000)","博士課程後期：研究科の学術論文発表支援（上限5万円）を検討"),T("Consider green open access: deposit your accepted manuscript in the university repository","グリーンOA（機関リポジトリへの著者最終稿の登録）も検討")]}
+};
+let path=["a1"],picks=[];
+function wiz(){
+  const k=path[path.length-1],n=W[k],el=document.getElementById("wiz");
+  const crumbs=picks.length?`<div class="crumbs">${picks.map(p=>`<span>${B(p)}</span>`).join("")}</div>`:"";
+  if(n.r){
+    el.innerHTML=`${crumbs}<span class="qn">${B(T("Result","結果"))}</span><div class="big ${n.none?"none":""}">${n.r}</div><p class="q">${B(n.t)}</p>
+      <ol>${n.s.map(x=>`<li>${B(x)}</li>`).join("")}</ol>
+      ${n.none?"":`<p class="hint">${B(T("Students: confirm with the Library that the age and author rules apply to you before paying.","学生の方は、支払い前に年齢・著者の条件が適用されるか図書館に確認してください。"))}</p>`}
+      <div class="wizbar"><button id="wb">${B(T("← Back","← 戻る"))}</button><button id="wr">${B(T("Start over","最初から"))}</button></div>`;
+  }else{
+    el.innerHTML=`${crumbs}<span class="qn">${B(T(k[0]==="a"?"Route A · transformative agreement":"Route B · Q1 journal subsidy",k[0]==="a"?"ルートA・転換契約":"ルートB・Q1ジャーナル助成"))}</span><p class="q">${B(n.q)}</p>${n.h?`<p class="hint">${B(n.h)}</p>`:""}
+      <div class="opts">${n.o.map((o,i)=>`<button class="opt" data-i="${i}">${B(o[0])}</button>`).join("")}</div>
+      <div class="wizbar">${path.length>1?`<button id="wb">${B(T("← Back","← 戻る"))}</button><button id="wr">${B(T("Start over","最初から"))}</button>`:""}</div>`;
+  }
+}
+document.getElementById("wiz").addEventListener("click",e=>{
+  const o=e.target.closest(".opt");
+  if(o){const n=W[path[path.length-1]],c=n.o[+o.dataset.i];picks.push(c[0]);path.push(c[1]);wiz();return}
+  if(e.target.closest("#wb")){if(path.length>1){path.pop();picks.pop();wiz()}return}
+  if(e.target.closest("#wr")){path=["a1"];picks=[];wiz()}
+});
+wiz();
+
+const JR=[{"t":"Annual Review of Applied Linguistics","g":"g","pub":"Cambridge UP","st":"none","src":"","q":"Q1","qs":"SJR 2025 · ResearchJournalRank","sjr":2.374,"qd":"Ling Q1 · Psych Q1","note":"Cambridge: fully open access for papers accepted from 22 Jun 2026."},{"t":"Applied Linguistics","g":"g","pub":"Oxford UP","st":"none","src":"","q":"Q1","qs":"SJR 2024 · Resurchify","sjr":1.763,"qd":"Ling Q1 · Comm Q1"},{"t":"Applied Linguistics Review","g":"g","pub":"De Gruyter","st":"none","src":"","q":"Q1","qs":"SJR 2024 · Resurchify","sjr":1.188,"qd":"Ling Q1"},{"t":"Applied Psycholinguistics","g":"g","pub":"Cambridge UP","st":"none","src":"","q":"Q1","qs":"SJR 2025 · ResearchJournalRank","sjr":1.289,"qd":"Ling Q1 · Exp/Cog Psych Q1","note":"Cambridge: fully open access since Aug 2024; APC waivers available on request."},{"t":"Asian-Pacific Journal of Second and Foreign Language Education","g":"g","pub":"SpringerOpen","st":"snoa","src":"","q":"Q1","qs":"SJR 2024 · Resurchify","sjr":0.583},{"t":"Assessing Writing","g":"g","pub":"Elsevier","st":"els","src":"","q":"Q1","qs":"SJR 2024 · Resurchify","sjr":2.847,"qd":"Ed Q1 · Ling Q1"},{"t":"ELT Journal","g":"g","pub":"Oxford UP","st":"none","src":"","q":"Q1","qs":"SJR 2024 · Resurchify","sjr":1.302},{"t":"English for Specific Purposes","g":"g","pub":"Elsevier","st":"els","src":"","q":"Q1","qs":"SJR 2025 · ResearchJournalRank","sjr":1.133,"qd":"Ed Q1 · Ling Q1"},{"t":"Eurasian Journal of Applied Linguistics","g":"g","pub":"Independent","st":"unk","note":"Open-access journal; check its fees.","src":"","q":"Q2","qs":"SJR 2025 · ResearchJournalRank","sjr":0.221,"qd":"Ling Q2 · Ed Q3"},{"t":"Foreign Language Annals","g":"g","pub":"Wiley","st":"wh","issn":"1944-9720","usd":3940,"src":"Wiley hybrid APC list (12 Oct 2026)","subj":"Applied Linguistics","q":"Q1","qs":"SJR 2024 · Resurchify","sjr":0.781,"qd":"Ling Q1"},{"t":"FORUM","g":"g","pub":"—","st":"unk","note":"Title is ambiguous in the guidance list; confirm which FORUM is meant."},{"t":"Innovation in Language Learning and Teaching","g":"g","pub":"Taylor & Francis","st":"none","src":"","q":"Q1","qs":"SJR 2024 · Resurchify","sjr":1.52},{"t":"International Journal of Applied Linguistics","g":"g","pub":"Wiley","st":"wh","issn":"1473-4192","usd":3400,"src":"Wiley hybrid APC list (12 Oct 2026)","subj":"Applied Linguistics","q":"Q1","qs":"SJR 2024 · Resurchify","sjr":0.811,"qd":"Ling Q1"},{"t":"International Review of Applied Linguistics (IRAL)","g":"g","pub":"De Gruyter","st":"none","src":"","q":"Q1","qs":"SJR 2024 · Resurchify"},{"t":"Journal of Language Teaching and Learning","g":"g","pub":"—","st":"unk","src":"","q":"—","qs":"","qd":"No SJR ranking found"},{"t":"Journal of Research in Reading","g":"g","pub":"Wiley","st":"wh","issn":"1467-9817","usd":3800,"src":"Wiley hybrid APC list (12 Oct 2026)","subj":"Literacy & Reading","q":"Q1","qs":"SJR 2024 · Resurchify","sjr":1.171},{"t":"Journal of Second Language Writing","g":"g","pub":"Elsevier","st":"els","src":"","q":"Q1","qs":"SJR 2025 · ResearchJournalRank","qd":"Ed Q1 · Ling Q1"},{"t":"Language Awareness","g":"g","pub":"Taylor & Francis","st":"none","src":"","q":"Q1","qs":"SJR 2025 · ResearchJournalRank","sjr":1.08,"qd":"Ed Q1 · Ling Q1"},{"t":"Language and Literature","g":"g","pub":"SAGE","st":"none","src":"","q":"Q1","qs":"SJR 2024 · Resurchify","sjr":0.275,"qd":"Lit Q1 · Ling Q2"},{"t":"Language, Culture and Curriculum","g":"g","pub":"Taylor & Francis","st":"none","src":"","q":"Q1","qs":"SJR 2025 · ResearchJournalRank","qd":"Ed Q1 · Ling Q1"},{"t":"Language Learning","g":"g","pub":"Wiley","st":"wh","issn":"1467-9922","usd":4150,"src":"Wiley hybrid APC list (12 Oct 2026)","subj":"Applied Linguistics","q":"Q1","qs":"SJR 2024 · Resurchify","sjr":2.287,"qd":"Ed Q1 · Ling Q1"},{"t":"Language Teaching","g":"g","pub":"Cambridge UP","st":"none","src":"","q":"Q1","qs":"SJR · Researcher.Life","qd":"Ling Q1","note":"Cambridge: all research content published open access."},{"t":"Language Teaching Research","g":"g","pub":"SAGE","st":"none","src":"","q":"Q1","qs":"SJR 2024 · Resurchify","sjr":2.19,"qd":"Ed Q1 · Ling Q1"},{"t":"Language Testing","g":"g","pub":"SAGE","st":"none","src":"","q":"Q1","qs":"SJR 2024 · Resurchify","sjr":1.511,"qd":"Ling Q1","note":"SAGE: no fees to submit or publish (subscription model)."},{"t":"Language Testing in Asia","g":"g","pub":"SpringerOpen","st":"snoa","src":"","q":"Q1","qs":"SJR 2024 · Resurchify","sjr":0.673,"qd":"Ling Q1"},{"t":"Reading and Writing","g":"g","pub":"Springer","st":"sn","issn":"1573-0905","typ":"Hybrid","src":"Springer Nature OASE 2027 list","subj":"Social Sciences","q":"Q1","qs":"SJR · Researcher.Life","sjr":1.206},{"t":"Reading in a Foreign Language","g":"g","pub":"Univ. of Hawaiʻi NFLRC","st":"free","src":"","q":"Q1","qs":"SJR 2024 · Resurchify","sjr":0.718,"qd":"Ed Q1 · Ling Q1"},{"t":"RELC Journal","g":"g","pub":"SAGE","st":"none","src":"","q":"Q1","qs":"SJR 2025 · ResearchJournalRank","sjr":2.781,"qd":"Ed Q1 · Ling Q1","note":"SAGE: no fees to submit or publish (subscription model)."},{"t":"Research in the Teaching of English","g":"g","pub":"NCTE","st":"none","src":"","q":"Q1","qs":"SJR 2025 · ResearchJournalRank","sjr":0.365},{"t":"Second Language Research","g":"g","pub":"SAGE","st":"none","src":"","q":"Q1","qs":"SJR 2025 · SCImago listing","sjr":1.035},{"t":"Studies in Second Language Acquisition","g":"g","pub":"Cambridge UP","st":"none","src":"","q":"Q1","qs":"SJR · Cambridge journal page","sjr":2.368,"qd":"8th of 1,103 in Lang & Ling"},{"t":"Studies in Second Language Learning and Teaching","g":"g","pub":"Adam Mickiewicz Univ.","st":"free","src":"","q":"Q1","qs":"SJR 2025 · ResearchJournalRank","sjr":2.229,"qd":"Ed Q1 · Ling Q1"},{"t":"System","g":"g","pub":"Elsevier","st":"els","src":"","q":"Q1","qs":"SJR 2025 · ResearchJournalRank","sjr":2.45,"qd":"Ed Q1 · Ling Q1"},{"t":"The Journal of Asia TEFL","g":"g","pub":"Asia TEFL","st":"unk","src":"","q":"?","qs":"SJR 2025 · SciJournal","sjr":0.226,"qd":"Scopus coverage listed only to 2022"},{"t":"The Language Learning Journal","g":"g","pub":"Taylor & Francis","st":"none","src":"","q":"Q1","qs":"CiteScore quartile · T&F page","sjr":1.111,"qd":"SJR quartile not shown"},{"t":"The Canadian Modern Language Review","g":"g","pub":"Univ. of Toronto Press","st":"none","src":"","q":"Q1","qs":"SJR 2024 · Resurchify","sjr":0.39,"qd":"Ling Q1 · Ed Q2"},{"t":"The Modern Language Journal","g":"g","pub":"Wiley","st":"wh","issn":"1540-4781","usd":3990,"src":"Wiley hybrid APC list (12 Oct 2026)","subj":"Applied Linguistics","q":"Q1","qs":"SJR 2024 · Resurchify","sjr":2.394,"qd":"Ling Q1"},{"t":"TESOL Journal","g":"g","pub":"Wiley","st":"wh","issn":"1949-3533","usd":2990,"src":"Wiley hybrid APC list (12 Oct 2026)","subj":"Educational Linguistics","q":"Q1","qs":"SJR 2025 · ResearchJournalRank","sjr":0.914,"qd":"Ed Q1 · Ling Q1"},{"t":"TESOL Quarterly","g":"g","pub":"Wiley","st":"wh","issn":"1545-7249","usd":2990,"src":"Wiley hybrid APC list (12 Oct 2026)","subj":"Educational Linguistics","q":"Q1","qs":"SJR 2025 · ResearchJournalRank","sjr":2.23,"qd":"Ed Q1 · Ling Q1"},{"t":"Written Communication","g":"g","pub":"SAGE","st":"none","src":"","q":"Q1","qs":"SJR 2024 · Resurchify","sjr":0.672,"qd":"Comm Q1 · Lit Q1"},{"t":"中国地区英語教育学会研究紀要","g":"d","pub":"中国地区英語教育学会 (CASELE)","st":"dom","dl":"10月下旬 · late Oct","pres":true,"cnt":false},{"t":"ARELE","g":"d","pub":"全国英語教育学会 (JASELE)","st":"dom","dl":"10月下旬 · late Oct","pres":true,"cnt":true},{"t":"教育学研究紀要 CD-ROM版","g":"d","pub":"中国四国教育学会","st":"dom","dl":"12月上旬 · early Dec","pres":true,"cnt":false},{"t":"日本教科教育学会誌","g":"d","pub":"日本教科教育学会","st":"dom","dl":"年中 · any time","pres":false,"cnt":true},{"t":"International Journal of Curriculum Development and Practice","g":"d","pub":"日本教科教育学会","st":"dom","dl":"11月中旬 · mid-Nov","pres":false,"cnt":true},{"t":"JACET Bulletin","g":"d","pub":"大学英語教育学会 (JACET)","st":"dom","dl":"年中 · any time","pres":false,"cnt":true},{"t":"JALT Journal","g":"d","pub":"全国語学教育学会 (JALT)","st":"dom","dl":"年中 · any time","pres":false,"cnt":true},{"t":"Language Education & Technology","g":"d","pub":"外国語教育メディア学会 (LET)","st":"dom","dl":"11月末 · end Nov","pres":false,"cnt":true},{"t":"教育心理学研究","g":"d","pub":"日本教育心理学会","st":"dom","dl":"年中 · any time","pres":false,"cnt":true},{"t":"JLTA Journal","g":"d","pub":"日本言語テスト学会 (JLTA)","st":"dom","dl":"5月初旬 · early May","pres":false,"cnt":true},{"t":"大学英語教育学会 中国・四国支部研究紀要","g":"d","pub":"JACET 中国・四国支部","st":"dom","dl":"10月末 · end Oct","pres":false,"cnt":false},{"t":"教育学研究ジャーナル","g":"d","pub":"中国四国教育学会","st":"dom","dl":"4月中旬 · mid-Apr","pres":false,"cnt":true},{"t":"JAILA Journal","g":"d","pub":"日本国際教養学会 (JAILA)","st":"dom","dl":"11月中旬 · mid-Nov","pres":false,"cnt":false},{"t":"広島大学大学院人間社会科学研究科紀要","g":"d","pub":"広島大学 人間社会科学研究科","st":"dom","dl":"9月下旬 · late Sep","pres":false,"cnt":false},{"t":"English Teaching & Learning","g":"x","pub":"Springer","st":"sn","issn":"2522-8560","typ":"Hybrid","src":"Springer Nature OASE 2027 list","subj":"Education","q":"Q1","qs":"SJR 2024 · Resurchify","sjr":0.557,"qd":"Ling Q1 · Ed Q2"},{"t":"Language Policy","g":"x","pub":"Springer","st":"sn","issn":"1573-1863","typ":"Hybrid","src":"Springer Nature OASE 2027 list","subj":"Social Sciences","q":"Q1","qs":"SJR 2024 · Resurchify","sjr":0.858,"qd":"Ling Q1"},{"t":"Journal of Psycholinguistic Research","g":"x","pub":"Springer","st":"sn","issn":"1573-6555","typ":"Hybrid","src":"Springer Nature OASE 2027 list","subj":"Behavioral Science and Psychology","q":"Q1","qs":"SJR 2024 · Resurchify","sjr":0.528,"qd":"Ling Q1"},{"t":"The Australian Journal of Language and Literacy","g":"x","pub":"Springer","st":"sn","issn":"1839-4728","typ":"Hybrid","src":"Springer Nature OASE 2027 list","subj":"Education"},{"t":"Journal of East Asian Linguistics","g":"x","pub":"Springer","st":"sn","issn":"1572-8560","typ":"Hybrid","src":"Springer Nature OASE 2027 list","subj":"Social Sciences"},{"t":"Asia Pacific Education Review","g":"x","pub":"Springer","st":"sn","issn":"1876-407X","typ":"Hybrid","src":"Springer Nature OASE 2027 list","subj":"Education","q":"Q1","qs":"SJR 2025 · ResearchJournalRank","sjr":0.95,"qd":"Ed Q1"},{"t":"The Asia-Pacific Education Researcher","g":"x","pub":"Springer","st":"sn","issn":"2243-7908","typ":"Hybrid","src":"Springer Nature OASE 2027 list","subj":"Education","q":"Q1","qs":"SJR · Paperguide","sjr":1.122},{"t":"Educational Psychology Review","g":"x","pub":"Springer","st":"sn","issn":"1573-336X","typ":"Hybrid","src":"Springer Nature OASE 2027 list","cm":"Print subscription no longer available.","subj":"Education","q":"Q1","qs":"SJR 2024 · Resurchify","sjr":4.384},{"t":"European Journal of Psychology of Education","g":"x","pub":"Springer","st":"sn","issn":"1878-5174","typ":"Hybrid","src":"Springer Nature OASE 2027 list","subj":"Education","q":"Q1","qs":"SJR · Paperguide","sjr":1.161},{"t":"Social Psychology of Education","g":"x","pub":"Springer","st":"sn","issn":"1573-1928","typ":"Hybrid","src":"Springer Nature OASE 2027 list","subj":"Education","q":"Q1","qs":"SJR 2025 · ResearchJournalRank","sjr":1.256,"qd":"Dev/Ed Psych Q1 · Ed Q1"},{"t":"Metacognition and Learning","g":"x","pub":"Springer","st":"sn","issn":"1556-1631","typ":"Hybrid","src":"Springer Nature OASE 2027 list","subj":"Education"},{"t":"Instructional Science","g":"x","pub":"Springer","st":"sn","issn":"1573-1952","typ":"Hybrid","src":"Springer Nature OASE 2027 list","subj":"Education"},{"t":"Learning Environments Research","g":"x","pub":"Springer","st":"sn","issn":"1573-1855","typ":"Hybrid","src":"Springer Nature OASE 2027 list","subj":"Education"},{"t":"Journal of Computers in Education","g":"x","pub":"Springer","st":"sn","issn":"2197-9995","typ":"Hybrid","src":"Springer Nature OASE 2027 list","subj":"Education"},{"t":"Technology, Knowledge and Learning","g":"x","pub":"Springer","st":"sn","issn":"2211-1670","typ":"Hybrid","src":"Springer Nature OASE 2027 list","subj":"Education"},{"t":"Educational technology research and development","g":"x","pub":"Springer","st":"sn","issn":"1556-6501","typ":"Hybrid","src":"Springer Nature OASE 2027 list","subj":"Education"},{"t":"Higher Education","g":"x","pub":"Springer","st":"sn","issn":"1573-174X","typ":"Hybrid","src":"Springer Nature OASE 2027 list","subj":"Education"},{"t":"Innovative Higher Education","g":"x","pub":"Springer","st":"sn","issn":"1573-1758","typ":"Hybrid","src":"Springer Nature OASE 2027 list","subj":"Education"},{"t":"Journal of Educational Change","g":"x","pub":"Springer","st":"sn","issn":"1573-1812","typ":"Hybrid","src":"Springer Nature OASE 2027 list","subj":"Education"},{"t":"International Review of Education","g":"x","pub":"Springer","st":"sn","issn":"1573-0638","typ":"Hybrid","src":"Springer Nature OASE 2027 list","subj":"Education"},{"t":"Early Childhood Education Journal","g":"x","pub":"Springer","st":"sn","issn":"1573-1707","typ":"Hybrid","src":"Springer Nature OASE 2027 list","subj":"Education"},{"t":"Motivation and Emotion","g":"x","pub":"Springer","st":"sn","issn":"1573-6644","typ":"Hybrid","src":"Springer Nature OASE 2027 list","subj":"Behavioral Science and Psychology","q":"Q1","qs":"SJR 2024 · Resurchify"},{"t":"Journal of Youth and Adolescence","g":"x","pub":"Springer","st":"sn","issn":"1573-6601","typ":"Hybrid","src":"Springer Nature OASE 2027 list","subj":"Behavioral Science and Psychology","q":"Q1","qs":"SJR 2025 · ResearchJournalRank","sjr":1.893},{"t":"Adolescent Research Review","g":"x","pub":"Springer","st":"sn","issn":"2363-8354","typ":"Hybrid","src":"Springer Nature OASE 2027 list","subj":"Behavioral Science and Psychology"},{"t":"Journal of Happiness Studies","g":"x","pub":"Springer","st":"snoa2","issn":"1573-7780","typ":"Fully Open Access from 2027","src":"Springer Nature OASE 2027 list","subj":"Social Sciences","q":"Q1","qs":"SJR 2024 · Resurchify","sjr":1.648},{"t":"Applied Research in Quality of Life","g":"x","pub":"Springer","st":"sn","issn":"1871-2576","typ":"Hybrid","src":"Springer Nature OASE 2027 list","subj":"Social Sciences"},{"t":"International Journal of Applied Positive Psychology","g":"x","pub":"Springer","st":"sn","issn":"2364-5059","typ":"Hybrid","src":"Springer Nature OASE 2027 list","subj":"Behavioral Science and Psychology","q":"Q1","qs":"SJR 2024 · Resurchify","sjr":0.858},{"t":"Current Psychology","g":"x","pub":"Springer","st":"sn","issn":"1936-4733","typ":"Hybrid","src":"Springer Nature OASE 2027 list","subj":"Behavioral Science and Psychology","q":"Q1","qs":"SJR 2025 · ResearchJournalRank","sjr":0.96,"qd":"Psych (misc) Q1"},{"t":"Mindfulness","g":"x","pub":"Springer","st":"sn","issn":"1868-8535","typ":"Hybrid","src":"Springer Nature OASE 2027 list","subj":"Behavioral Science and Psychology"},{"t":"Behavior Research Methods","g":"x","pub":"Springer","st":"sn","issn":"1554-3528","typ":"Hybrid","src":"Springer Nature OASE 2027 list","subj":"Behavioral Science and Psychology"},{"t":"School Mental Health","g":"x","pub":"Springer","st":"sn","issn":"1866-2633","typ":"Hybrid","src":"Springer Nature OASE 2027 list","subj":"Behavioral Science and Psychology"},{"t":"Contemporary School Psychology","g":"x","pub":"Springer","st":"sn","issn":"2161-1505","typ":"Hybrid","src":"Springer Nature OASE 2027 list","subj":"Behavioral Science and Psychology"},{"t":"Journal of Applied Youth Studies","g":"x","pub":"Springer","st":"sn","issn":"2204-9207","typ":"Hybrid","src":"Springer Nature OASE 2027 list","subj":"Social Sciences"},{"t":"Journal of Adolescent & Adult Literacy","g":"x","pub":"Wiley","st":"wh","issn":"1936-2706","usd":3160,"src":"Wiley hybrid APC list (12 Oct 2026)","subj":"Literacy & Reading"},{"t":"Reading Research Quarterly","g":"x","pub":"Wiley","st":"wh","issn":"1936-2722","usd":3900,"src":"Wiley hybrid APC list (12 Oct 2026)","subj":"Literacy & Reading"},{"t":"The Reading Teacher","g":"x","pub":"Wiley","st":"wh","issn":"1936-2714","usd":3040,"src":"Wiley hybrid APC list (12 Oct 2026)","subj":"Literacy & Reading"},{"t":"Literacy","g":"x","pub":"Wiley","st":"wh","issn":"1741-4369","usd":3730,"src":"Wiley hybrid APC list (12 Oct 2026)","subj":"Literacy & Reading"},{"t":"Journal of Sociolinguistics","g":"x","pub":"Wiley","st":"wh","issn":"1467-9841","usd":3730,"src":"Wiley hybrid APC list (12 Oct 2026)","subj":"Linguistic Anthropology"},{"t":"Language and Linguistics Compass","g":"x","pub":"Wiley","st":"wh","issn":"1749-818X","usd":3040,"src":"Wiley hybrid APC list (12 Oct 2026)","subj":"General & Introductory Linguistics"},{"t":"British Journal of Educational Psychology","g":"x","pub":"Wiley","st":"wh","issn":"2044-8279","usd":3760,"src":"Wiley hybrid APC list (12 Oct 2026)","subj":"Educational & School Psychology","q":"Q1","qs":"SJR 2024 · Resurchify","sjr":1.552},{"t":"British Journal of Educational Technology","g":"x","pub":"Wiley","st":"wh","issn":"1467-8535","usd":4680,"src":"Wiley hybrid APC list (12 Oct 2026)","subj":"Technology & Education (K-12)"},{"t":"Journal of Computer Assisted Learning","g":"x","pub":"Wiley","st":"wh","issn":"1365-2729","usd":4360,"src":"Wiley hybrid APC list (12 Oct 2026)","subj":"General & Introductory Education"},{"t":"Mind, Brain, and Education","g":"x","pub":"Wiley","st":"wh","issn":"1751-228X","usd":3610,"src":"Wiley hybrid APC list (12 Oct 2026)","subj":"Educational & School Psychology"},{"t":"British Educational Research Journal","g":"x","pub":"Wiley","st":"wh","issn":"1469-3518","usd":4120,"src":"Wiley hybrid APC list (12 Oct 2026)","subj":"General & Introductory Education"},{"t":"Review of Education","g":"x","pub":"Wiley","st":"wh","issn":"2049-6613","usd":3820,"src":"Wiley hybrid APC list (12 Oct 2026)","subj":"General & Introductory Education"},{"t":"The Curriculum Journal","g":"x","pub":"Wiley","st":"wh","issn":"1469-3704","usd":3780,"src":"Wiley hybrid APC list (12 Oct 2026)","subj":"General & Introductory Education"},{"t":"Psychology in the Schools","g":"x","pub":"Wiley","st":"wh","issn":"1520-6807","usd":3420,"src":"Wiley hybrid APC list (12 Oct 2026)","subj":"Educational & School Psychology"},{"t":"Educational Measurement: Issues and Practice","g":"x","pub":"Wiley","st":"wh","issn":"1745-3992","usd":3570,"src":"Wiley hybrid APC list (12 Oct 2026)","subj":"Educational Research & Statistics"},{"t":"Journal of Educational Measurement","g":"x","pub":"Wiley","st":"wh","issn":"1745-3984","usd":3350,"src":"Wiley hybrid APC list (12 Oct 2026)","subj":"Educational Research & Statistics"},{"t":"Higher Education Quarterly","g":"x","pub":"Wiley","st":"wh","issn":"1468-2273","usd":3040,"src":"Wiley hybrid APC list (12 Oct 2026)","subj":"Higher Education General"},{"t":"Asian Journal of Social Psychology","g":"x","pub":"Wiley","st":"wh","issn":"1467-839X","usd":3440,"src":"Wiley hybrid APC list (12 Oct 2026)","subj":"Social Psychology","q":"Q1","qs":"SJR 2025 · ResearchJournalRank","sjr":0.728,"qd":"Soc Sci Q1 · Soc Psych Q2"},{"t":"International Journal of Psychology","g":"x","pub":"Wiley","st":"wh","issn":"1464-066X","usd":3790,"src":"Wiley hybrid APC list (12 Oct 2026)","subj":"Psychology General"},{"t":"The Journal of Creative Behavior","g":"x","pub":"Wiley","st":"wh","issn":"2162-6057","usd":3050,"src":"Wiley hybrid APC list (12 Oct 2026)","subj":"Cognitive Psychology","q":"Q1","qs":"JCR 2025 (not SJR)","qd":"Psych, Educational Q1"},{"t":"Applied Psychology: Health and Well-Being","g":"x","pub":"Wiley","st":"wh","issn":"1758-0854","usd":4120,"src":"Wiley hybrid APC list (12 Oct 2026)","subj":"Applied Psychology"},{"t":"Journal of Personality","g":"x","pub":"Wiley","st":"wh","issn":"1467-6494","usd":3780,"src":"Wiley hybrid APC list (12 Oct 2026)","subj":"Personality & Individual Differences"},{"t":"Journal of Research On Adolescence","g":"x","pub":"Wiley","st":"wh","issn":"1532-7795","usd":3570,"src":"Wiley hybrid APC list (12 Oct 2026)","subj":"Developmental Psychology","q":"Q1","qs":"SJR 2024 · Resurchify","sjr":2.03},{"t":"Journal of Adolescence","g":"x","pub":"Wiley","st":"wh","issn":"1095-9254","usd":3480,"src":"Wiley hybrid APC list (12 Oct 2026)","subj":"Adolescence"},{"t":"Social Development","g":"x","pub":"Wiley","st":"wh","issn":"1467-9507","usd":3630,"src":"Wiley hybrid APC list (12 Oct 2026)","subj":"Developmental Psychology"},{"t":"British Journal of Developmental Psychology","g":"x","pub":"Wiley","st":"wh","issn":"2044-835X","usd":3570,"src":"Wiley hybrid APC list (12 Oct 2026)","subj":"Developmental Psychology"},{"t":"Applied Cognitive Psychology","g":"x","pub":"Wiley","st":"wh","issn":"1099-0720","usd":3040,"src":"Wiley hybrid APC list (12 Oct 2026)","subj":"Cognitive Psychology"},{"t":"Anthropology & Education Quarterly","g":"x","pub":"Wiley","st":"wh","issn":"1548-1492","usd":3750,"src":"Wiley hybrid APC list (12 Oct 2026)","subj":"Social & Cultural Anthropology"},{"t":"European Journal of Education","g":"x","pub":"Wiley","st":"wo","issn":"1465-3435","usd":2500,"src":"Wiley fully OA APC list (12 Oct 2026)","subj":"General & Introductory Education","q":"Q1","qs":"SJR 2024 · Resurchify","sjr":0.982,"qd":"Ed Q1"},{"t":"Future in Educational Research","g":"x","pub":"Wiley","st":"wo","issn":"2835-9402","usd":"APCs currently waived","src":"Wiley fully OA APC list (12 Oct 2026)","subj":"Education Research"},{"t":"PsyCh Journal","g":"x","pub":"Wiley","st":"wo","issn":"2046-0260","usd":1920,"src":"Wiley fully OA APC list (12 Oct 2026)","subj":"Psychology General"},{"t":"New Directions for Child and Adolescent Development","g":"x","pub":"Wiley","st":"wo","issn":"1534-8687","usd":1980,"src":"Wiley fully OA APC list (12 Oct 2026)","subj":"Family & Child Studies"}];
+const JS={sn:["cov",T("In agreement","契約対象"),T("Springer Nature · hybrid","Springer Nature・ハイブリッド")],snoa2:["cov",T("In agreement","契約対象"),T("Springer Nature · fully OA from 2027","Springer Nature・2027年からフルOA")],wh:["cov",T("In agreement","契約対象"),T("Wiley · hybrid","Wiley・ハイブリッド")],wo:["cov",T("In agreement","契約対象"),T("Wiley · fully OA · request at submission","Wiley・フルOA・投稿時に申請")],els:["chk2",T("Check list","要確認"),T("Elsevier · agreement publisher","Elsevier・契約出版社")],snoa:["no",T("Not covered","対象外"),T("SpringerOpen fully OA · not on OASE list","SpringerOpen・OASEリスト外")],none:["no",T("Not covered","対象外"),T("Subscription / hybrid","購読・ハイブリッド")],free:["free",T("No fees","費用なし"),T("Diamond OA · free to read and publish","ダイヤモンドOA")],unk:["no",T("Unknown","不明"),T("Check the journal","雑誌を確認")],dom:["dom",T("Society journal","学会誌"),T("Japan","国内")]};
+const jst={g:"g",q:"",cov:false,q1:false};
+const qOut=r=>{const k=JS[r.st][0],q1=r.q==="Q1";
+  if(k==="cov")return q1?T("Route A: 100% covered","ルートA：100%助成"):(r.q?T("Route A: you pay ¥50,000","ルートA：著者負担5万円"):T("Route A: depends on quartile","ルートA：四分位次第"));
+  if(k==="chk2")return q1?T("If on Elsevier's list: 100%; if not, Route B","Elsevier対象誌なら100%、対象外ならルートB"):T("Check Elsevier list","Elsevier対象誌を確認");
+  if(k==="free")return T("No fees to cover","費用なし");
+  return q1?T("Route B: 50–100% if you pay first","ルートB：立替後50〜100%"):T("No Library subsidy","図書館助成なし");};
+const qCell=r=>r.q?`<span class="qb q${r.q==="Q1"?1:r.q==="Q2"?2:0}">${esc(r.q)}</span>${r.sjr?`<span class="sm">SJR ${r.sjr}</span>`:""}${r.qd?`<span class="sm">${esc(r.qd)}</span>`:""}<span class="sm">${esc(r.qs||"")}</span>`:`<a href="${esc(sj(r))}">SCImago</a><span class="sm">${B(T("not looked up","未確認"))}</span>`;
+const sj=r=>`https://www.scimagojr.com/journalsearch.php?q=${encodeURIComponent(r.issn||r.t)}`;
+function jsum(){
+  const g=JR.filter(r=>r.g==="g"),c={cov:0,chk2:0,no:0,free:0};g.forEach(r=>c[JS[r.st][0]]++);
+  const col={cov:"var(--blue)",chk2:"var(--org)",no:"var(--grey)",free:"light-dark(#2f7d4f,#4fb67a)"},lab={cov:T("in an agreement","契約対象"),chk2:"Elsevier (check)",no:T("not covered / unknown","対象外・不明"),free:T("free diamond OA","無料OA")};
+  document.getElementById("jsum").innerHTML=`<p class="railh">${B(T(`Of the ${g.length} international journals in our guidance, ${c.cov} are in a Library agreement, ${g.filter(r=>r.q==="Q1").length} are Q1 in SJR, and ${g.filter(r=>r.q==="Q1"&&JS[r.st][0]==="cov").length} are both (fully covered).`,`特研ガイダンスの国際誌${g.length}誌のうち、転換契約対象${c.cov}誌、SJRでQ1は${g.filter(r=>r.q==="Q1").length}誌、両方を満たす（100%助成）のは${g.filter(r=>r.q==="Q1"&&JS[r.st][0]==="cov").length}誌。`))}</p>
+   <div class="jbar">${Object.keys(c).map(k=>`<i style="width:${c[k]/g.length*100}%;background:${col[k]}"></i>`).join("")}</div>
+   <div class="jkey">${Object.keys(c).map(k=>`<span><i style="background:${col[k]}"></i>${c[k]} ${typeof lab[k]==="string"?lab[k]:B(lab[k])}</span>`).join("")}</div>`;
+}
+function jt(){
+  const q=jst.q.toLowerCase();
+  const rows=JR.filter(r=>r.g===jst.g&&(!q||(r.t+" "+r.pub).toLowerCase().includes(q))&&(!jst.cov||JS[r.st][0]==="cov")&&(!jst.q1||r.q==="Q1"));
+  const t=document.getElementById("jt");
+  if(jst.g==="d"){
+    t.innerHTML=`<thead><tr><th>${B(T("Journal","雑誌名"))}</th><th>${B(T("Society","学会"))}</th><th>${B(T("Deadline (approx.)","〆切目安"))}</th><th>${B(T("Presenting first?","発表が前提"))}</th><th>${B(T("Counts for PhD*","博士要件*"))}</th></tr></thead><caption class="sm" style="caption-side:bottom;text-align:left;padding-top:8px">${B(T("* Counts toward the number of papers needed for the doctoral dissertation (these are not SSCI journals). Deadlines are approximate; check each society.","* 博士論文執筆時に必要な論文数に数えられるもの（SSCI論文ではないので注意）。〆切は目安のため各学会で確認。"))}</caption><tbody>${rows.map(r=>`<tr><td class="jn">${esc(r.t)}</td><td>${esc(r.pub)}</td><td>${esc(r.dl)}</td><td>${r.pres?B(T("Yes","はい")):B(T("No","いいえ"))}</td><td>${r.cnt?"✓":"—"}</td></tr>`).join("")}</tbody>`;
+    t.insertAdjacentHTML("afterend","");
+  }else{
+    t.innerHTML=`<thead><tr><th>${B(T("Journal","雑誌名"))}</th><th>${B(T("HU agreement","転換契約"))}</th><th>${B(T("Publisher · model","出版社・形態"))}</th><th>${B(T("List APC","定価APC"))}</th><th>${B(T("Best quartile (SJR)","四分位（SJR）"))}</th></tr></thead><tbody>${rows.map(r=>{const m=JS[r.st];return `<tr><td class="jn">${esc(r.t)}${r.note?`<span class="sm">${esc(r.note)}</span>`:""}</td><td><span class="bd ${m[0]}">${B(m[1])}</span><span class="out">${B(qOut(r))}</span>${r.src?`<span class="sm">${esc(r.src)}</span>`:""}</td><td>${esc(r.pub)}<span class="sm">${B(m[2])}</span></td><td class="n">${r.usd?(typeof r.usd==="number"?"US$"+r.usd.toLocaleString("en-US"):esc(r.usd)):"—"}</td><td>${qCell(r)}</td></tr>`}).join("")}</tbody>`;
+  }
+  t.querySelectorAll("tbody tr").forEach(tr=>[...tr.cells].forEach((c,i)=>{const h=t.tHead&&t.tHead.rows[0].cells[i];if(h)c.dataset.l=h.querySelector(document.body.classList.contains("l-ja")?".ja":".en").textContent}));
+  if(!rows.length)t.innerHTML=`<tbody><tr><td>${B(T("No journals match.","該当する雑誌はありません。"))}</td></tr></tbody>`;
+}
+document.querySelectorAll("#journals .seg button").forEach(b=>b.addEventListener("click",()=>{jst.g=b.dataset.g;document.querySelectorAll("#journals .seg button").forEach(x=>x.setAttribute("aria-pressed",x===b));jt()}));
+document.getElementById("jq").addEventListener("input",e=>{jst.q=e.target.value.trim();jt()});
+document.getElementById("jcov").addEventListener("change",e=>{jst.cov=e.target.checked;jt()});
+document.getElementById("jq1").addEventListener("change",e=>{jst.q1=e.target.checked;jt()});
+jsum();jt();
+rail();render();
+/* ---------- Planning tab ---------- */
+// d: exact ISO deadline; o: opening date; m: usual month (approximate, recurs yearly); yr: year-round
+const SOC=[
+ {n:"APA Convention (Div 48/52)",r:"intl",src:"CV",ev:T("San Francisco, Aug 12–14, 2027","サンフランシスコ 2027年8月12–14日"),dl:[{l:T("Proposals","発表申込"),o:"2026-11-02",d:"2027-01-13"}],u:"https://convention.apa.org/proposals"},
+ {n:"APS Annual Convention",r:"intl",src:"CV",ev:T("Late May 2027 (US)","2027年5月下旬（米国）"),dl:[{l:T("Submissions","発表申込"),o:"2026-10-15",d:"2026-12-01"},{l:T("Financial assistance","参加費補助"),o:"2026-10-15",d:"2026-12-12"}],u:"https://www.psychologicalscience.org/conventions/2027-aps-annual-convention/call-for-submissions"},
+ {n:"AERA Annual Meeting",r:"intl",src:"H",ev:T("Toronto, Apr 14–18, 2027","トロント 2027年4月14–18日"),dl:[{l:T("2028 proposals (usual)","2028年大会申込（例年）"),m:7}],u:"https://www.aera.net/Events-Meetings/Annual-Meeting"},
+ {n:"IPPA World Congress on Positive Psychology",r:"intl",src:"CV",ev:T("Istanbul, Jul 7–10, 2027","イスタンブール 2027年7月7–10日"),dl:[{l:T("Abstracts","抄録"),d:"2026-11-30"}],u:"https://ippaworldcongress.org/abstract"},
+ {n:"SPSP Annual Convention",r:"intl",src:"CV",ev:T("Philadelphia, Feb 2027","フィラデルフィア 2027年2月"),dl:[{l:T("2028 talks (usual)","2028年口頭発表（例年）"),m:6},{l:T("2028 posters (usual)","2028年ポスター（例年）"),m:9}],u:"https://spsp.org/events/annual-convention"},
+ {n:"IAIR Biennial Conference",r:"intl",src:"CV",ev:T("Aschaffenburg, Germany, Jul 26–28, 2027","ドイツ・アシャッフェンブルク 2027年7月26–28日"),dl:[{l:T("Call not yet posted","募集未公開"),tbd:1}],u:"https://intercultural-academy.net/news/the-iair-2027-conference-date-and-location-announced"},
+ {n:"ISQOLS Annual Conference",r:"intl",src:"CV",ev:T("Athens, Aug 23–27, 2027","アテネ 2027年8月23–27日"),dl:[{l:T("Symposium proposals (usual)","シンポジウム企画（例年）"),m:1}],u:"https://www.isqols.org/"},
+ {n:"SIPS Annual Meeting",r:"intl",src:"CV",ev:T("2027 dates TBA (in person + online)","2027年は日程未定（対面＋オンライン）"),dl:[{l:T("Online session proposals (usual)","オンライン企画（例年）"),m:2}],u:"https://improvingpsych.org/"},
+ {n:"IAPLL – Psychology of Language Learning (PLL7)",r:"intl",src:"CV",ev:T("2028, host being chosen","2028年（開催地選定中）"),dl:[{l:T("Call not yet posted","募集未公開"),tbd:1}],u:"https://iapll.wildapricot.org/Conferences"},
+ {n:"IACCP Congress",r:"intl",src:"CV",ev:T("Congress in even years, regional meetings in odd years","国際大会は偶数年、地域大会は奇数年"),dl:[{l:T("Check current call","最新情報を確認"),tbd:1}],u:"https://www.iaccp.org/conferences"},
+ {n:"ISSBD Biennial Meeting",r:"intl",src:"CV",ev:T("Next meeting 2028 (even years)","次回2028年（偶数年）"),dl:[{l:T("Check current call","最新情報を確認"),tbd:1}],u:"https://issbd.org/"},
+ {n:"JACET 全国大会",r:"jp",src:"H T",ev:T("Late August (annual)","例年8月下旬"),dl:[{l:T("Presentations (usual)","発表申込（例年）"),m:1},{l:T("JACET Journal","JACET Journal"),m:5},{l:T("Chugoku-Shikoku bulletin","中国・四国支部紀要"),m:10}],u:"https://www.jacet.org/"},
+ {n:"JALT International Conference",r:"jp",src:"H T",ev:T("Shizuoka, Nov 5–7, 2027","静岡 2027年11月5–7日"),dl:[{l:T("Presentations (usual)","発表申込（例年）"),m:3},{l:T("JALT Journal","JALT Journal"),yr:1}],u:"https://jalt.org/conference"},
+ {n:"LET 全国研究大会",r:"jp",src:"H T",ev:T("Kumamoto, Sept 2027","熊本 2027年9月"),dl:[{l:T("Presentations (usual)","発表申込（例年）"),m:3},{l:T("LET journal","LET紀要"),m:11}],u:"https://www.google.com/search?q=%E5%A4%96%E5%9B%BD%E8%AA%9E%E6%95%99%E8%82%B2%E3%83%A1%E3%83%87%E3%82%A3%E3%82%A2%E5%AD%A6%E4%BC%9A%20LET%20%E5%85%A8%E5%9B%BD%E7%A0%94%E7%A9%B6%E5%A4%A7%E4%BC%9A"},
+ {n:"全国英語教育学会 JASELE",r:"jp",src:"H T",ev:T("August (annual)","例年8月"),dl:[{l:T("ARELE","ARELE"),m:10}],u:"https://www.google.com/search?q=%E5%85%A8%E5%9B%BD%E8%8B%B1%E8%AA%9E%E6%95%99%E8%82%B2%E5%AD%A6%E4%BC%9A%20ARELE%20%E6%8A%95%E7%A8%BF"},
+ {n:"中国地区英語教育学会 CASELE",r:"jp",src:"H T",ev:T("Summer (annual)","例年夏"),dl:[{l:T("CASELE bulletin","研究紀要"),m:10}],u:"https://www.google.com/search?q=%E4%B8%AD%E5%9B%BD%E5%9C%B0%E5%8C%BA%E8%8B%B1%E8%AA%9E%E6%95%99%E8%82%B2%E5%AD%A6%E4%BC%9A%20CASELE"},
+ {n:"日本言語テスト学会 JLTA",r:"jp",src:"T",ev:T("Autumn (annual)","例年秋"),dl:[{l:T("JLTA Journal","JLTA Journal"),d:"2027-05-07"}],u:"https://www.google.com/search?q=%E6%97%A5%E6%9C%AC%E8%A8%80%E8%AA%9E%E3%83%86%E3%82%B9%E3%83%88%E5%AD%A6%E4%BC%9A%20JLTA%20Journal"},
+ {n:"日本教育心理学会",r:"jp",src:"H T",ev:T("Autumn (annual)","例年秋"),dl:[{l:T("教育心理学研究","教育心理学研究"),yr:1}],u:"https://www.edupsych.jp/"},
+ {n:"日本教科教育学会",r:"jp",src:"T",ev:T("Autumn (annual)","例年秋"),dl:[{l:T("IJCDP","IJCDP"),m:11},{l:T("日本教科教育学会誌","学会誌"),yr:1}],u:"https://www.google.com/search?q=%E6%97%A5%E6%9C%AC%E6%95%99%E7%A7%91%E6%95%99%E8%82%B2%E5%AD%A6%E4%BC%9A%20IJCDP"},
+ {n:"中国四国教育学会",r:"jp",src:"H T",ev:T("Early December (annual)","例年12月上旬"),dl:[{l:T("教育学研究紀要 (present first)","教育学研究紀要（大会発表が条件）"),m:12},{l:T("教育学研究ジャーナル","教育学研究ジャーナル"),m:4}],u:"https://www.google.com/search?q=%E4%B8%AD%E5%9B%BD%E5%9B%9B%E5%9B%BD%E6%95%99%E8%82%B2%E5%AD%A6%E4%BC%9A%20%E6%95%99%E8%82%B2%E5%AD%A6%E7%A0%94%E7%A9%B6%E3%82%B8%E3%83%A3%E3%83%BC%E3%83%8A%E3%83%AB"},
+ {n:"JAILA",r:"jp",src:"T",ev:T("Autumn (annual)","例年秋"),dl:[{l:T("JAILA Journal","JAILA Journal"),m:11}],u:"https://www.google.com/search?q=JAILA%20Journal%20%E6%8A%95%E7%A8%BF"},
+ {n:"HU GSHS 紀要",r:"jp",src:"T",ev:T("Hiroshima University","広島大学"),dl:[{l:T("Bulletin","紀要"),m:9}],u:"https://www.google.com/search?q=%E5%BA%83%E5%B3%B6%E5%A4%A7%E5%AD%A6%E5%A4%A7%E5%AD%A6%E9%99%A2%E4%BA%BA%E9%96%93%E7%A4%BE%E4%BC%9A%E7%A7%91%E5%AD%A6%E7%A0%94%E7%A9%B6%E7%A7%91%E7%B4%80%E8%A6%81%20%E6%8A%95%E7%A8%BF"}
+];
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const fmt=d=>`${MON[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+function dlInfo(x){
+  if(x.yr) return {k:"roll",sort:1e13,txt:T("Year-round","随時")};
+  if(x.tbd) return {k:"up",sort:9e12,txt:T("TBA","未定")};
+  if(x.m){let y=today.getFullYear();if(x.m-1<today.getMonth())y++;const dd=new Date(y,x.m-1,15);
+    return {k:x.m-1===today.getMonth()?"open":"up",sort:+dd,txt:T(`≈ ${MON[x.m-1]} ${y}`,`${y}年${x.m}月頃`),approx:1}}
+  const d=D(x.d),o=x.o?D(x.o):null;
+  if(d<today) return {k:"closed",sort:8e12+ +d,txt:T(`Closed ${fmt(d)}`,`${fmtJ(d)} 締切済`)};
+  const left=Math.round((d-today)/864e5);
+  if(!o||o<=today) return {k:"open",sort:+d,txt:T(`${fmt(d)} · ${left} days`,`${fmtJ(d)}（あと${left}日）`)};
+  return {k:"up",sort:+d,txt:T(`Opens ${fmt(o)}, due ${fmt(d)}`,`${fmtJ(o)}開始・${fmtJ(d)}締切`)};
+}
+const sst={r:"all",open:false};
+function renderSoc(){
+  const rows=SOC.map(s=>{const it=s.dl.map(x=>({x,i:dlInfo(x)}));return {s,it,first:Math.min(...it.map(z=>z.i.sort)),open:it.some(z=>z.i.k==="open"||z.i.k==="roll")}})
+   .filter(z=>(sst.r==="all"||z.s.r===sst.r)&&(!sst.open||z.open)).sort((a,b)=>a.first-b.first);
+  const th=`<thead><tr><th>${B(T("Society","学会"))}</th><th>${B(T("Next meeting","次回大会"))}</th><th>${B(T("Deadlines","締切"))}</th><th>${B(T("Source","出典"))}</th></tr></thead>`;
+  document.getElementById("soc").innerHTML=th+"<tbody>"+(rows.map(({s,it})=>`<tr><td data-l="Society" class="soc-n"><a href="${s.u}" target="_blank" rel="noopener">${s.n}</a></td><td data-l="Meeting"><div>${B(s.ev)}</div></td><td data-l="Deadlines"><div>${it.map(({x,i})=>`<div><span class="st ${i.k}">${B(i.txt)}</span> <span class="mut">— ${B(x.l)}</span></div>`).join("")}</div></td><td data-l="Source">${s.src}</td></tr>`).join("")||`<tr><td colspan="4">${B(T("Nothing open right now.","現在受付中のものはありません。"))}</td></tr>`)+"</tbody>";
+}
+document.querySelectorAll('#plan-soc .seg button').forEach(b=>b.onclick=()=>{sst.r=b.dataset.r;document.querySelectorAll('#plan-soc .seg button').forEach(x=>x.setAttribute("aria-pressed",x===b));renderSoc()});
+document.getElementById("sopen").onchange=e=>{sst.open=e.target.checked;renderSoc()};
+renderSoc();
+function showTab(t){document.getElementById("tab-fund").hidden=t!=="fund";document.getElementById("tab-plan").hidden=t!=="plan";
+  document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===t));
+  try{history.replaceState(null,"",t==="plan"?"#plan":location.pathname+location.search)}catch(e){}}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{showTab(b.dataset.t);window.scrollTo({top:document.querySelector(".tabs").offsetTop})});
+if(/^#plan/.test(location.hash))showTab("plan");
+}
+</script>
+</body>
+</html>
